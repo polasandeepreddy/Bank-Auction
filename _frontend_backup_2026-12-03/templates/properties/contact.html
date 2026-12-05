@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Contact_Us{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0 rounded">
+                <div class="card-body p-4">
+                    <h2 class="text-center mb-4 text-primary">Contact Us</h2>
+
+                    <form method="post" id="contactForm">
+                        {% csrf_token %}
+
+                        <!-- Name Field -->
+                        <div class="mb-3">
+                            <label for="id_name" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="id_name" name="name" placeholder="Enter your name" required>
+                        </div>
+
+                        <!-- Email Field -->
+                        <div class="mb-3">
+                            <label for="id_email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="id_email" name="email" placeholder="Enter your email" required>
+                        </div>
+
+                        <!-- Message Field -->
+                        <div class="mb-3">
+                            <label for="id_message" class="form-label">Message</label>
+                            <textarea class="form-control" id="id_message" name="message" rows="4" placeholder="Enter your message" required></textarea>
+                        </div>
+
+                        <!-- Agreement Checkboxes -->
+                        <div class="mb-4">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="termsCheckbox" required>
+                                <label class="form-check-label" for="termsCheckbox">
+                                    I agree to the <a href="#" class="text-primary">Terms and Conditions</a>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="privacyCheckbox" required>
+                                <label class="form-check-label" for="privacyCheckbox">
+                                    I agree to the <a href="#" class="text-primary">Privacy Policy</a>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="consentCheckbox" required>
+                                <label class="form-check-label" for="consentCheckbox">
+                                    I consent to being contacted regarding my inquiry
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button (Hidden by default) -->
+                        <div id="submitButtonContainer" class="text-center" style="display: none;">
+                            <button type="submit" class="btn btn-primary px-5 py-2">Send Message</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        transition: transform 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+        padding: 10px 30px;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        background-color: #0056b3;
+        border-color: #0056b3;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+    }
+    
+    .form-check-input:checked {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+    
+    .form-check-label a {
+        text-decoration: none;
+    }
+    
+    .form-check-label a:hover {
+        text-decoration: underline;
+    }
+    
+    #submitButtonContainer {
+        animation: fadeIn 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const termsCheckbox = document.getElementById('termsCheckbox');
+        const privacyCheckbox = document.getElementById('privacyCheckbox');
+        const consentCheckbox = document.getElementById('consentCheckbox');
+        const submitContainer = document.getElementById('submitButtonContainer');
+        
+        // Function to check if all checkboxes are checked
+        function checkAllCheckboxes() {
+            return termsCheckbox.checked && privacyCheckbox.checked && consentCheckbox.checked;
+        }
+        
+        // Function to update submit button visibility
+        function updateSubmitButton() {
+            if (checkAllCheckboxes()) {
+                submitContainer.style.display = 'block';
+            } else {
+                submitContainer.style.display = 'none';
+            }
+        }
+        
+        // Add event listeners to all checkboxes
+        termsCheckbox.addEventListener('change', updateSubmitButton);
+        privacyCheckbox.addEventListener('change', updateSubmitButton);
+        consentCheckbox.addEventListener('change', updateSubmitButton);
+        
+        // Optional: Form validation on submit
+        const form = document.getElementById('contactForm');
+        form.addEventListener('submit', function(event) {
+            if (!checkAllCheckboxes()) {
+                event.preventDefault();
+                alert('Please agree to all terms and conditions before submitting.');
+            }
+        });
+    });
+</script>
+{% endblock %}

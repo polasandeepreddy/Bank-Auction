@@ -1,0 +1,17 @@
+{% extends 'properties/base.html' %}
+{% block content %}
+<div class="container">
+    <div class="panel auth-wrap">
+        <div class="auth-side">
+            <span class="eyebrow">Bank Auctions</span>
+            <h2 class="mb-4">Be ready when the bidding opens.</h2>
+            <ul class="list-unstyled">
+                <li><i class="bi bi-file-earmark-text"></i><span>Open full property particulars and download the PDF</span></li>
+                <li><i class="bi bi-calculator"></i><span>Plan your bid and estimate loan instalments</span></li>
+                <li><i class="bi bi-check2-square"></i><span>Track your pre-auction checklist</span></li>
+            </ul>
+        </div>
+        <div class="auth-main">{% block auth %}{% endblock %}</div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends 'properties/base.html' %}
+{% load custom_filters %}
+{% block title %}{{ property.Title }} | Auction #{{ property.Auction_id }}{% endblock %}
+{% block content %}
+<header class="hero hero-compact" data-property-id="{{ property.pk }}">
+    <div class="hero-grid"></div>
+    <div class="container">
+        <nav aria-label="Breadcrumb" class="small mb-3 no-print"><a class="text-white-50" href="{% url 'advanced_search' %}"><i class="bi bi-arrow-left me-1"></i>All properties</a></nav>
+        <div class="row g-4 align-items-end">
+            <div class="col-lg-7">
+                <span class="eyebrow"><i class="bi bi-hash"></i>Auction {{ property.Auction_id }} · {{ property.Property_Title }}</span>
+                <h1 class="mb-2 text-break">{{ property.Title }}</h1>
+                <p class="mb-3 opacity-75"><i class="bi bi-geo-alt me-1"></i>{{ property.Location }}, {{ property.City }}, {{ property.State }}<span class="mx-2">·</span><i class="bi bi-bank me-1"></i>{{ property.Bank }}</p>
+                <div class="chips no-print">
+                    <button type="button" class="chip" data-watch="{{ property.pk }}"><i class="bi bi-bookmark"></i><span data-label>Save</span></button>
+                    <button type="button" class="chip" data-compare="{{ property.pk }}"><i class="bi bi-arrow-left-right"></i>Compare</button>
+                    <button type="button" class="chip" data-share><i class="bi bi-share"></i>Share</button>
+                    <button type="button" class="chip" data-ics data-ref="{{ property.Auction_id }}" data-title="{{ property.Title }}" data-emd="{{ property.EMD_submission_date|date:'c' }}" data-start="{{ property.Auction_start_date|date:'c' }}" data-end="{{ property.Auction_end_date|date:'c' }}"><i class="bi bi-calendar-plus"></i>Add to calendar</button>
+                    <button type="button" class="chip" data-print><i class="bi bi-printer"></i>Print</button>
+                </div>
+            </div>
+            <div class="col-lg-5" data-countdown data-countdown-large data-start="{{ property.Auction_start_date|date:'c' }}" data-end="{{ property.Auction_end_date|date:'c' }}">
+                <div class="mb-2 fw-semibold" data-countdown-heading>Auction window</div>
+                <div class="countdown">
+                    <div><strong data-unit="d">--</strong><span>Days</span></div>
+                    <div><strong data-unit="h">--</strong><span>Hours</span></div>
+                    <div><strong data-unit="m">--</strong><span>Mins</span></div>
+                    <div><strong data-unit="s">--</strong><span>Secs</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="panel stat-strip lift-up">
+        <div><div class="stat-num">{{ property.Reserve_price|indian_currency }}</div><div class="stat-cap">Reserve price</div></div>
+        <div><div class="stat-num">{{ property.EMD_amount|indian_currency }}</div><div class="stat-cap">EMD amount</div></div>
+        <div><div class="stat-num">{% if property.Bid_increment %}{{ property.Bid_increment|indian_currency }}{% else %}—{% endif %}</div><div class="stat-cap">Bid increment</div></div>
+        <div><div class="stat-num">{{ property.EMD_submission_date|date:"d M" }}</div><div class="stat-cap">EMD due {{ property.EMD_submission_date|date:"Y" }}</div></div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-8">
+            {% if property.Image or property.thumbnail %}
+            <div class="gallery mb-4">
+                <img src="{% if property.Image %}{{ property.Image.url }}{% else %}{{ property.thumbnail.url }}{% endif %}" alt="{{ property.Title }}" data-bs-toggle="modal" data-bs-target="#zoom-modal">
+                <button type="button" class="btn btn-gold btn-sm position-absolute bottom-0 end-0 m-3 no-print" data-bs-toggle="modal" data-bs-target="#zoom-modal"><i class="bi bi-zoom-in me-1"></i>View full image</button>
+            </div>
+            {% endif %}
+
+            <ul class="nav chips mb-3 no-print" role="tablist">
+                <li role="presentation"><button class="chip active" data-bs-toggle="pill" data-bs-target="#t-overview" type="button" role="tab">Overview</button></li>
+                <li role="presentation"><button class="chip" data-bs-toggle="pill" data-bs-target="#t-bid" type="button" role="tab">Bid planner</button></li>
+                <li role="presentation"><button class="chip" data-bs-toggle="pill" data-bs-target="#t-emi" type="button" role="tab">Loan EMI</button></li>
+                <li role="presentation"><button class="chip" data-bs-toggle="pill" data-bs-target="#t-check" type="button" role="tab">Checklist</button></li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="t-overview" role="tabpanel">
+                    <div class="panel mb-4">
+                        <div class="panel-pad pb-3"><h2 class="h5 mb-0">Particulars</h2></div>
+                        <dl class="mb-0">
+                            <div class="spec"><dt>Bank</dt><dd>{{ property.Bank }} · {{ property.Bank.Branch }} · IFSC {{ property.Bank.IFSC }}</dd></div>
+                            <div class="spec"><dt>Category</dt><dd>{{ property.Property_Title }}</dd></div>
+                            <div class="spec"><dt>Amount</dt><dd>{{ property.Amount|indian_currency_full }}</dd></div>
+                            <div class="spec"><dt>Reserve price</dt><dd>{{ property.Reserve_price|indian_currency_full }}</dd></div>
+                            <div class="spec"><dt>EMD amount</dt><dd>{{ property.EMD_amount|indian_currency_full }}</dd></div>
+                            <div class="spec"><dt>Auction window</dt><dd>{{ property.Auction_start_date|date:"d M Y, h:i A" }} to {{ property.Auction_end_date|date:"d M Y, h:i A" }}</dd></div>
+                        </dl>
+                    </div>
+                    <div class="panel panel-pad"><h2 class="h5">Description</h2><div class="text-break lh-lg">{{ property.Description|linebreaks }}</div></div>
+                </div>
+
+                <div class="tab-pane fade" id="t-bid" role="tabpanel">
+                    <div class="panel panel-pad" id="bid-planner" data-reserve="{{ property.Reserve_price|stringformat:'s' }}" data-step="{{ property.Bid_increment|default:0|stringformat:'s' }}" data-emd="{{ property.EMD_amount|stringformat:'s' }}">
+                        <h2 class="h5">Bid planner</h2>
+                        {% if property.Bid_increment %}
+                        <p class="text-muted small">See where the price lands after a number of increments above the reserve.</p>
+                        <label class="form-label" for="bid-rounds">Increments above reserve: <output id="bid-rounds-out">0</output></label>
+                        <input type="range" class="form-range mb-3" id="bid-rounds" min="0" max="100" value="5">
+                        <div class="result-box">
+                            <div class="row-line"><span>Bid amount</span><strong class="fs-4" id="bid-amount"></strong></div>
+                            <div class="row-line"><span>Above reserve</span><strong id="bid-over"></strong></div>
+                            <div class="row-line"><span>Balance after EMD</span><strong id="bid-balance"></strong></div>
+                        </div>
+                        <p class="text-muted small mt-2 mb-0">An estimate only. Taxes, registration charges and dues are not included.</p>
+                        {% else %}
+                        <p class="text-muted mb-0">The bid increment for this auction has not been published yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="t-emi" role="tabpanel">
+                    <div class="panel panel-pad" id="emi">
+                        <h2 class="h5">Loan EMI estimate</h2>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="emi-price">Purchase price (₹)</label>
+                                <input type="number" class="form-control mb-3" id="emi-price" min="0" step="any" value="{{ property.Reserve_price|stringformat:'.0f' }}">
+                                <label class="form-label" for="emi-down">Down payment: <output id="emi-down-out"></output></label>
+                                <input type="range" class="form-range mb-3" id="emi-down" min="10" max="90" step="5" value="25">
+                                <label class="form-label" for="emi-rate">Interest: <output id="emi-rate-out"></output></label>
+                                <input type="range" class="form-range mb-3" id="emi-rate" min="6" max="16" step="0.1" value="9">
+                                <label class="form-label" for="emi-years">Tenure: <output id="emi-years-out"></output></label>
+                                <input type="range" class="form-range" id="emi-years" min="1" max="30" value="20">
+                            </div>
+                            <div class="col-md-6">
+                                <div class="result-box h-100 d-flex flex-column justify-content-center">
+                                    <div class="stat-cap">Monthly instalment</div>
+                                    <div class="stat-num mb-3" id="emi-monthly"></div>
+                                    <div class="row-line"><span>Loan amount</span><strong id="emi-loan"></strong></div>
+                                    <div class="row-line"><span>Total interest</span><strong id="emi-interest"></strong></div>
+                                    <p class="text-muted small mb-0 mt-2">Illustrative. Your lender's terms will differ.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="t-check" role="tabpanel">
+                    <div class="panel panel-pad">
+                        <div class="d-flex justify-content-between"><h2 class="h5">Before you bid</h2><span class="text-muted small" id="check-text"></span></div>
+                        <div class="bar mb-3"><i id="check-bar"></i></div>
+                        <div class="checklist" id="checklist" data-id="{{ property.pk }}">
+                            <label><input type="checkbox" class="form-check-input"><span>Read the full sale notice and terms</span></label>
+                            <label><input type="checkbox" class="form-check-input"><span>Inspect the property in person</span></label>
+                            <label><input type="checkbox" class="form-check-input"><span>Check title, encumbrance and possession status with a lawyer</span></label>
+                            <label><input type="checkbox" class="form-check-input"><span>Keep PAN, identity and address proof ready</span></label>
+                            <label><input type="checkbox" class="form-check-input"><span>Pay the EMD before {{ property.EMD_submission_date|date:"d M Y, h:i A" }}</span></label>
+                            <label><input type="checkbox" class="form-check-input"><span>Decide your maximum bid and arrange the balance funds</span></label>
+                        </div>
+                        <p class="text-muted small mt-2 mb-0">Your ticks are saved on this device.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sticky-col">
+                <div class="panel panel-pad mb-3">
+                    <h2 class="h5 mb-3">Key dates</h2>
+                    <ul class="timeline">
+                        {% now "c" as rightnow %}
+                        <li class="{% if property.EMD_submission_date|date:'c' < rightnow %}done{% endif %}"><strong>EMD deadline</strong><div class="small text-muted">{{ property.EMD_submission_date|date:"D, d M Y, h:i A" }}</div></li>
+                        <li class="{% if property.status != 'upcoming' %}done{% endif %}"><strong>Bidding opens</strong><div class="small text-muted">{{ property.Auction_start_date|date:"D, d M Y, h:i A" }}</div></li>
+                        <li class="{% if property.status == 'closed' %}done{% endif %}"><strong>Bidding closes</strong><div class="small text-muted">{{ property.Auction_end_date|date:"D, d M Y, h:i A" }}</div></li>
+                    </ul>
+                </div>
+                <div class="panel panel-pad no-print">
+                    {% if property.status == 'closed' %}
+                    <p class="small text-muted">This auction has closed. Ask us about similar upcoming properties.</p>
+                    <a class="btn btn-brand w-100 mb-2" href="{% url 'contact' %}?ref={{ property.Auction_id|urlencode }}"><i class="bi bi-envelope me-1"></i>Contact us</a>
+                    {% else %}
+                    <p class="small text-muted">To bid, your EMD must be processed and your KYC verified. Our desk will guide you.</p>
+                    <a class="btn btn-brand w-100 mb-2" href="{% url 'contact' %}?ref={{ property.Auction_id|urlencode }}"><i class="bi bi-hammer me-1"></i>Participate in auction</a>
+                    {% endif %}
+                    <a class="btn btn-ghost w-100" href="{% url 'download_property_pdf' property.pk %}"><i class="bi bi-file-earmark-arrow-down me-1"></i>Download PDF</a>
+                    {% if user.is_staff %}<a class="btn btn-ghost w-100 mt-2" href="{% url 'update_property' property.pk %}"><i class="bi bi-pencil me-1"></i>Edit listing</a>{% endif %}
+                </div>
+                <p class="small text-muted mt-3"><i class="bi bi-shield-lock me-1"></i>Sold on an "as is where is" and "whatever there is" basis.</p>
+            </div>
+        </div>
+    </div>
+
+    {% if similar %}
+    <section class="section reveal no-print">
+        <div class="section-head"><div><h2>Similar properties</h2><p>Same city or category.</p></div></div>
+        <div class="card-grid">{% for property in similar %}{% include "properties/_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    <section class="section no-print" id="recent-wrap" hidden>
+        <div class="section-head"><div><h2>Recently viewed</h2></div></div>
+        <div class="rail"></div>
+    </section>
+</div>
+
+{% if property.Image or property.thumbnail %}
+<div class="modal fade" id="zoom-modal" tabindex="-1" aria-label="Property image" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark border-0">
+            <div class="d-flex justify-content-end gap-2 p-2">
+                <button type="button" class="icon-btn" data-zoom="-0.5" aria-label="Zoom out"><i class="bi bi-zoom-out"></i></button>
+                <button type="button" class="icon-btn" data-zoom="0.5" aria-label="Zoom in"><i class="bi bi-zoom-in"></i></button>
+                <button type="button" class="icon-btn" data-zoom="reset" aria-label="Reset zoom"><i class="bi bi-arrow-counterclockwise"></i></button>
+                <button type="button" class="icon-btn" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="zoom-stage" id="zoom-stage"><img src="{% if property.Image %}{{ property.Image.url }}{% else %}{{ property.thumbnail.url }}{% endif %}" alt="{{ property.Title }}"></div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

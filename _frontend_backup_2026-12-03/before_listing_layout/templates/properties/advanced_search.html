@@ -1,0 +1,96 @@
+{% extends 'properties/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Explore auction properties{% endblock %}
+
+{% block content %}
+<section class="hero hero-compact">
+    <div class="hero-grid"></div>
+    <div class="container">
+        <h1 class="mb-3">Explore properties</h1>
+        <form action="{% url 'advanced_search' %}" method="get" class="hero-search" role="search">
+            <i class="bi bi-search"></i>
+            <input type="search" name="q" value="{{ query }}" data-suggest autocomplete="off" placeholder="City, bank, type or auction ID" aria-label="Search properties">
+            <button type="button" class="mic" data-voice aria-label="Search by voice"><i class="bi bi-mic"></i></button>
+            <button type="submit" class="btn btn-brand px-4">Search</button>
+            <div class="suggest"></div>
+        </form>
+    </div>
+</section>
+
+<div class="container">
+    <div class="row g-4 lift-up">
+        <aside class="col-lg-3">
+            <div class="panel panel-pad filters">
+                <div class="d-flex justify-content-between align-items-center mb-lg-3">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-sliders me-2"></i>Filters</h2>
+                    <div class="d-flex align-items-center gap-2">
+                        <a class="small" href="{% url 'advanced_search' %}">Reset</a>
+                        <button class="icon-btn d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#filter-form" aria-controls="filter-form" aria-expanded="false" aria-label="Show filters"><i class="bi bi-chevron-down"></i></button>
+                    </div>
+                </div>
+                <form method="get" action="{% url 'advanced_search' %}" id="filter-form" class="collapse d-lg-block mt-3 mt-lg-0">
+                    <input type="hidden" name="q" value="{{ query }}">
+                    <input type="hidden" name="sort" value="{{ sort }}">
+                    <div class="mb-3"><label class="form-label" for="f-status">Status</label>
+                        <select class="form-select" name="status" id="f-status">
+                            <option value="">Any status</option>
+                            <option value="open" {% if status == 'open' %}selected{% endif %}>Open or upcoming</option>
+                            <option value="live" {% if status == 'live' %}selected{% endif %}>Live now</option>
+                            <option value="upcoming" {% if status == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                            <option value="closed" {% if status == 'closed' %}selected{% endif %}>Closed</option>
+                        </select>
+                    </div>
+                    <div class="mb-3"><label class="form-label" for="{{ form.location.id_for_label }}">Location</label>{{ form.location }}</div>
+                    <div class="mb-3"><label class="form-label" for="{{ form.bank.id_for_label }}">Bank</label>{{ form.bank }}</div>
+                    <div class="mb-3"><label class="form-label" for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}</div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><label class="form-label" for="{{ form.min_price.id_for_label }}">Min ₹</label>{{ form.min_price }}</div>
+                        <div class="col-6"><label class="form-label" for="{{ form.max_price.id_for_label }}">Max ₹</label>{{ form.max_price }}</div>
+                    </div>
+                    <div class="mb-3"><label class="form-label" for="{{ form.from_date.id_for_label }}">Auction from</label>{{ form.from_date }}</div>
+                    <div class="mb-3"><label class="form-label" for="{{ form.to_date.id_for_label }}">Auction to</label>{{ form.to_date }}</div>
+                    <button type="submit" class="btn btn-brand w-100">Apply filters</button>
+                    <button type="button" class="btn btn-ghost w-100 mt-2" data-save-search><i class="bi bi-star me-1"></i>Save this search</button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="panel stat-strip three mb-3">
+                <div><div class="stat-num">{{ total_results }}</div><div class="stat-cap">Matching</div></div>
+                <div><div class="stat-num">{{ total_reserve|indian_currency }}</div><div class="stat-cap">Total reserve</div></div>
+                <div><div class="stat-num">{{ total_emd|indian_currency }}</div><div class="stat-cap">Total EMD</div></div>
+            </div>
+
+            <div data-saved-wrap hidden class="mb-3"><div class="stat-cap mb-2">Saved searches</div><div class="chips" id="saved-searches"></div></div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pt-lg-4">
+                <div class="chips">
+                    {% for key, label in sort_options %}<a class="chip {% if sort == key %}active{% endif %}" href="?{% url_replace sort=key page='' %}">{{ label }}</a>{% endfor %}
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="icon-btn" data-view="grid" aria-label="Grid view"><i class="bi bi-grid"></i></button>
+                    <button type="button" class="icon-btn" data-view="list" aria-label="List view"><i class="bi bi-list-ul"></i></button>
+                    {% if user.is_staff %}<a class="btn btn-ghost" href="{% url 'download_search_results' %}?query={{ query|urlencode }}"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Export</a>{% endif %}
+                </div>
+            </div>
+
+            {% if form.errors %}<div class="alert alert-warning small">Some filter values were not valid and were ignored.</div>{% endif %}
+
+            <div class="card-grid" data-infinite>
+                {% include "properties/_cards.html" %}
+                {% if not properties %}
+                <div class="empty">
+                    <i class="bi bi-search"></i>
+                    <h3 class="h5 mt-3">No properties match</h3>
+                    <p class="text-muted">Widen the price range, clear the status filter or search another city.</p>
+                    <a class="btn btn-brand" href="{% url 'advanced_search' %}">Clear all filters</a>
+                </div>
+                {% endif %}
+            </div>
+            {% include "properties/_more.html" %}
+        </div>
+    </div>
+</div>
+{% endblock %}

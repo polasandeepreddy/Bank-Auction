@@ -1,0 +1,28 @@
+{% extends 'properties/base.html' %}
+{% block title %}Guide and FAQs | Bank Auctions{% endblock %}
+{% block content %}
+<section class="hero hero-compact"><div class="hero-grid"></div><div class="container">
+    <h1 class="mb-3">Guide &amp; FAQs</h1>
+    <div class="hero-search"><i class="bi bi-search"></i><input type="search" id="faq-search" placeholder="Search questions or keywords" aria-label="Search FAQs"></div>
+</div></section>
+<div class="container section" style="max-width: 860px;">
+    <div class="chips mb-4">
+        <button type="button" class="chip active" data-topic="">All</button>
+        <button type="button" class="chip" data-topic="general">General</button>
+        <button type="button" class="chip" data-topic="bidding">Bidding</button>
+        <button type="button" class="chip" data-topic="property">Properties</button>
+        <button type="button" class="chip" data-topic="support">Support</button>
+    </div>
+    <div class="accordion" id="faq">
+        <div class="accordion-item" data-faq="general"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q1">What is this website about?</button></h2><div id="q1" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">It lists bank-auctioned properties and gold lots, with the figures and dates you need to prepare a bid.</div></div></div>
+        <div class="accordion-item" data-faq="general"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">Is there a registration fee?</button></h2><div id="q2" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Creating an account is free. Taking part in a specific auction may require an Earnest Money Deposit (EMD) under that auction's terms.</div></div></div>
+        <div class="accordion-item" data-faq="bidding"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">How do I take part in an auction?</button></h2><div id="q3" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body"><ol class="mb-0"><li>Create an account and open the property page.</li><li>Read the sale notice and inspect the property.</li><li>Submit your identity documents.</li><li>Pay the EMD before its deadline.</li><li>Bid during the auction window.</li></ol></div></div></div>
+        <div class="accordion-item" data-faq="bidding"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">What are reserve price, EMD and bid increment?</button></h2><div id="q4" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">The reserve price is the minimum price for the sale. The EMD is a deposit paid in advance to qualify. The bid increment is the smallest step by which each new bid must rise.</div></div></div>
+        <div class="accordion-item" data-faq="bidding"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q5">Is the EMD refundable?</button></h2><div id="q5" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">It is typically refunded if you do not win, but the sale notice for each auction sets the terms. Read it before paying.</div></div></div>
+        <div class="accordion-item" data-faq="property"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q6">What does "as is where is" mean?</button></h2><div id="q6" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">The property is sold in its present condition. Check the physical state, title, dues and possession yourself, ideally with a lawyer.</div></div></div>
+        <div class="accordion-item" data-faq="property"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q7">How does the watchlist work?</button></h2><div id="q7" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Tap the bookmark on any property. Your watchlist, saved searches and checklists are kept in this browser, so they do not follow you to another device.</div></div></div>
+        <div class="accordion-item" data-faq="support"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q8">How do I contact support?</button></h2><div id="q8" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Use the <a href="{% url 'contact' %}">contact form</a> or email <a href="mailto:jayaramaassociates.info@gmail.com">jayaramaassociates.info@gmail.com</a>. Include the auction ID if your question is about a listing.</div></div></div>
+    </div>
+    <div class="empty" id="faq-none" hidden><i class="bi bi-question-circle"></i><p class="mt-2">No answer matches. <a href="{% url 'contact' %}">Ask us directly.</a></p></div>
+</div>
+{% endblock %}

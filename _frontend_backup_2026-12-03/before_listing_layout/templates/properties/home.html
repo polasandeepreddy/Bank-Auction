@@ -1,0 +1,99 @@
+{% extends 'properties/base.html' %}
+
+{% block title %}Bank Auctions | Find, track and plan your bid{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-grid"></div>
+    <div class="container">
+        <span class="eyebrow"><i class="bi bi-shield-check"></i> Bank property and gold auctions</span>
+        <h1 class="mb-3">Find your next property<br><span class="hero-accent">before the gavel falls.</span></h1>
+        <p class="lead mb-4">Search listings, watch deadlines count down, compare side by side and work out your budget before you bid.</p>
+        <form action="{% url 'advanced_search' %}" method="get" class="hero-search" role="search">
+            <i class="bi bi-search"></i>
+            <input type="search" name="q" data-suggest autocomplete="off" placeholder="City, bank, type or auction ID" aria-label="Search properties">
+            <button type="button" class="mic" data-voice aria-label="Search by voice"><i class="bi bi-mic"></i></button>
+            <button type="submit" class="btn btn-brand px-4">Search</button>
+            <div class="suggest"></div>
+        </form>
+        {% if cities %}
+        <div class="chips mt-3">
+            {% for city in cities %}<a class="chip" href="{% url 'advanced_search' %}?location={{ city.City|urlencode }}"><i class="bi bi-geo-alt"></i>{{ city.City }} · {{ city.total }}</a>{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<div class="container">
+    <div class="panel stat-strip lift-up">
+        <div><div class="stat-num" data-count="{{ stats.total }}">{{ stats.total }}</div><div class="stat-cap">Properties listed</div></div>
+        <div><div class="stat-num" data-count="{{ stats.open }}">{{ stats.open }}</div><div class="stat-cap">Open or upcoming</div></div>
+        <div><div class="stat-num" data-count="{{ stats.cities }}">{{ stats.cities }}</div><div class="stat-cap">Cities</div></div>
+        <div><div class="stat-num" data-count="{{ stats.banks }}">{{ stats.banks }}</div><div class="stat-cap">Banks</div></div>
+    </div>
+
+    <section class="section reveal">
+        <div class="section-head"><div><h2>Where do you want to start?</h2><p>Pick a category or open one of the planning tools.</p></div></div>
+        <div class="row g-3">
+            {% for category in categories %}
+            <div class="col-6 col-lg-3"><a class="panel tile" href="{% url 'advanced_search' %}?category={{ category.pk }}">
+                <div class="tile-icon"><i class="bi bi-buildings"></i></div>
+                <h3 class="h6 fw-bold mb-1">{{ category.Property_Title }}</h3>
+                <span class="text-muted small">{{ category.total }} listing{{ category.total|pluralize }}</span>
+            </a></div>
+            {% endfor %}
+            <div class="col-6 col-lg-3"><a class="panel tile" href="{% url 'home_gold_auction' %}">
+                <div class="tile-icon gold"><i class="bi bi-coin"></i></div>
+                <h3 class="h6 fw-bold mb-1">Gold auctions</h3>
+                <span class="text-muted small">{{ gold_count }} listing{{ gold_count|pluralize }}</span>
+            </a></div>
+            <div class="col-6 col-lg-3"><a class="panel tile" href="{% url 'compare' %}">
+                <div class="tile-icon"><i class="bi bi-arrow-left-right"></i></div>
+                <h3 class="h6 fw-bold mb-1">Compare properties</h3>
+                <span class="text-muted small">Up to three, side by side</span>
+            </a></div>
+        </div>
+    </section>
+
+    {% if ending_soon %}
+    <section class="section reveal">
+        <div class="section-head">
+            <div><h2>Closing soonest</h2><p>Open and upcoming auctions, nearest deadline first.</p></div>
+            <a href="{% url 'advanced_search' %}?status=open&amp;sort=ending" class="btn btn-ghost">See all</a>
+        </div>
+        <div class="rail">{% for property in ending_soon %}{% include "properties/_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    <section class="section" id="recent-wrap" hidden>
+        <div class="section-head"><div><h2>Continue where you left off</h2><p>Recently viewed on this device.</p></div></div>
+        <div class="rail"></div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div><h2>Latest listings</h2><p>{{ properties.paginator.count }} propert{{ properties.paginator.count|pluralize:"y,ies" }}, newest first.{% if stats.total and not stats.open %} There are no open auctions at the moment.{% endif %}</p></div>
+            <div class="d-flex gap-2">
+                <button type="button" class="icon-btn" data-view="grid" aria-label="Grid view"><i class="bi bi-grid"></i></button>
+                <button type="button" class="icon-btn" data-view="list" aria-label="List view"><i class="bi bi-list-ul"></i></button>
+                <a href="{% url 'advanced_search' %}" class="btn btn-ghost"><i class="bi bi-sliders me-1"></i>Filters</a>
+            </div>
+        </div>
+        <div class="card-grid" data-infinite>
+            {% include "properties/_cards.html" %}
+            {% if not properties %}<div class="empty"><i class="bi bi-inboxes"></i><h3 class="h5 mt-3">No listings yet</h3><p class="text-muted mb-0">New auctions will appear here.</p></div>{% endif %}
+        </div>
+        {% include "properties/_more.html" %}
+    </section>
+
+    <section class="section reveal">
+        <div class="section-head"><div><h2>How a bank auction works</h2><p>Four steps from browsing to bidding.</p></div><a href="{% url 'faqs' %}" class="btn btn-ghost">Read the guide</a></div>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-3"><div class="panel tile"><div class="tile-icon"><i class="bi bi-search"></i></div><h3 class="h6 fw-bold">1. Shortlist</h3><p class="text-muted small mb-0">Save properties to your watchlist and compare reserve prices.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="panel tile"><div class="tile-icon"><i class="bi bi-file-earmark-text"></i></div><h3 class="h6 fw-bold">2. Verify</h3><p class="text-muted small mb-0">Read the sale notice, inspect the site and check title documents.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="panel tile"><div class="tile-icon"><i class="bi bi-wallet2"></i></div><h3 class="h6 fw-bold">3. Deposit EMD</h3><p class="text-muted small mb-0">Pay the earnest money before its deadline, with your KYC papers.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="panel tile"><div class="tile-icon gold"><i class="bi bi-hammer"></i></div><h3 class="h6 fw-bold">4. Bid</h3><p class="text-muted small mb-0">Set your ceiling in advance and bid in the stated increments.</p></div></div>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% load custom_filters %}
+<article class="lot reveal">
+    <div class="lot-media">
+        <div class="lot-fallback"><i class="bi bi-building"></i></div>
+        {% if property.card_image %}<img src="{{ property.card_image }}" alt="{{ property.Title }}" loading="lazy">{% endif %}
+        {% with status=property.status %}<span class="badge-status {{ status }}">{{ status }}</span>{% endwith %}
+        <div class="lot-tools">
+            <button type="button" class="icon-btn" data-watch="{{ property.pk }}" aria-label="Save to watchlist" title="Save"><i class="bi bi-bookmark"></i></button>
+            <button type="button" class="icon-btn" data-compare="{{ property.pk }}" aria-label="Add to compare" title="Compare"><i class="bi bi-arrow-left-right"></i></button>
+        </div>
+        <span class="lot-bank"><i class="bi bi-bank me-1"></i>{{ property.Bank.Name }}</span>
+    </div>
+    <div class="lot-body">
+        <h3 class="lot-title"><a href="{{ property.get_absolute_url }}">{{ property.Title }}</a></h3>
+        <div class="lot-meta">
+            <span><i class="bi bi-geo-alt me-1"></i>{{ property.City }}, {{ property.State }}</span>
+            <span>#{{ property.Auction_id }}</span>
+        </div>
+        <div class="lot-figs">
+            <div><span>Reserve</span><strong>{{ property.Reserve_price|indian_currency }}</strong></div>
+            <div><span>EMD</span><strong>{{ property.EMD_amount|indian_currency }}</strong></div>
+        </div>
+        <div class="lot-time" data-countdown data-start="{{ property.Auction_start_date|date:'c' }}" data-end="{{ property.Auction_end_date|date:'c' }}">
+            <span data-countdown-text><span class="text-muted">Auction date {{ property.Auction_start_date|date:"d M Y" }}</span></span>
+            <div class="bar"><i></i></div>
+        </div>
+        <a class="btn btn-brand w-100" href="{{ property.get_absolute_url }}">View details <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+</article>

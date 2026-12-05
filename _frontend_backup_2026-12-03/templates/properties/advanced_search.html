@@ -1,0 +1,645 @@
+{% extends 'properties/base.html' %}
+{% load custom_filters %}  <!-- Load your custom filters -->
+
+{% block title %}Find Properties | Smart Search{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --brand-primary: #4361ee;
+        --brand-secondary: #3f37c9;
+        --bg-light: #f4f7fe;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        --glass-bg: rgba(255, 255, 255, 0.95);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body { background-color: var(--bg-light); color: #2d3748; font-family: 'Inter', sans-serif; }
+
+    /* Header Styling */
+    .search-header {
+        background: linear-gradient(135deg, #1e3a8a 0%, #4361ee 100%);
+        padding: 5rem 2rem;
+        border-radius: 0 0 50px 50px;
+        color: white;
+        margin-bottom: -60px;
+    }
+
+    /* Glass Search Container */
+    .search-container {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border-radius: 24px;
+        padding: 2.5rem;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+        z-index: 10;
+    }
+
+    /* Form Controls */
+    .form-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #718096;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #edf2f7;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        height: 55px;
+        transition: var(--transition);
+        background-color: #f8fafc;
+    }
+
+    .form-control:focus {
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+        background-color: white;
+        outline: none;
+    }
+
+    /* Property Cards */
+    .property-card {
+        background: white;
+        border-radius: 20px;
+        border: none;
+        overflow: hidden;
+        transition: var(--transition);
+        height: 100%;
+        box-shadow: var(--card-shadow);
+    }
+
+    .property-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .img-wrapper {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+
+    .card-img-top {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: var(--transition);
+    }
+
+    .property-card:hover .card-img-top { transform: scale(1.08); }
+
+    .badge-auction {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(239, 68, 68, 0.9);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+    }
+
+    .price-tag { font-size: 1.4rem; font-weight: 800; color: var(--brand-primary); }
+
+    .btn-search {
+        background: var(--brand-primary);
+        color: white;
+        border: none;
+        padding: 0 2rem;
+        height: 55px;
+        border-radius: 12px;
+        font-weight: 700;
+        transition: var(--transition);
+    }
+
+    .btn-search:hover { background: var(--brand-secondary); transform: translateY(-2px); }
+
+    /* Filter Pills */
+    .filter-tag {
+        background: white;
+        border: 1px solid #e2e8f0;
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-right: 5px;
+        color: #4a5568;
+    }
+
+    /* Empty States */
+    .empty-state-icon { font-size: 4rem; color: #cbd5e0; margin-bottom: 1rem; }
+
+    .loading-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(255,255,255,0.8);
+        display: none;
+        place-items: center;
+        z-index: 9999;
+    }
+
+    /* Auction Card Styles */
+    .auction-card {
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .auction-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .img-container {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+    
+    .img-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    
+    .auction-card:hover .img-container img {
+        transform: scale(1.05);
+    }
+    
+    .status-pill {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        z-index: 2;
+    }
+    
+    .status-live {
+        color: #dc2626;
+        border: 1px solid #fecaca;
+    }
+    
+    .badge-custom {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(4px);
+        font-weight: 600;
+        font-size: 0.7rem;
+    }
+    
+    .metric-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 12px 0;
+        padding: 12px;
+        background: #f8fafc;
+        border-radius: 12px;
+    }
+    
+    .metric-item {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .metric-item span {
+        font-size: 0.7rem;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+    
+    .metric-item strong {
+        font-size: 0.9rem;
+        color: #1e293b;
+        font-weight: 800;
+    }
+    
+    .btn-premium {
+        background: linear-gradient(135deg, #4361ee, #3a56d4);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-premium:hover {
+        background: linear-gradient(135deg, #3a56d4, #2e46b9);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+    }
+    
+    .bookmark-btn {
+        transition: all 0.3s ease;
+    }
+    
+    .bookmark-btn:hover {
+        background-color: #f1f5f9;
+        color: #4361ee;
+    }
+    
+    /* Summary Card */
+    .summary-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+    }
+    
+    .summary-title {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        color: #64748b;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .summary-value {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #1e293b;
+    }
+    
+    /* Pagination */
+    .pagination .page-link {
+        border: none;
+        color: #64748b;
+        padding: 8px 16px;
+        margin: 0 4px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+    
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #4361ee, #3a56d4);
+        color: white;
+    }
+    
+    .pagination .page-link:hover {
+        background-color: #f1f5f9;
+        color: #4361ee;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner-border text-primary" role="status"></div>
+</div>
+
+<div class="search-header text-center">
+    <div class="container">
+        <h1 class="fw-bold mb-2">Find Your Next Investment</h1>
+        <p class="opacity-75 lead">Expertly curated bank-auctioned properties across India</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="search-container mb-5">
+        <form method="get" id="searchForm" class="row g-3">
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label">📍 Location</label>
+                {{ form.location }}
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label">🏦 Institution</label>
+                {{ form.bank }}
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label">🏠 Asset Type</label>
+                {{ form.category }}
+            </div>
+            <div class="col-lg-3 col-md-12 d-flex align-items-end">
+                <button type="submit" class="btn btn-search w-100">
+                    <i class="bi bi-search me-2"></i> Find Properties
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if request.GET.urlencode %}
+    <!-- Summary Cards -->
+    {% if properties %}
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="summary-card">
+                <div class="summary-title">Total Assets</div>
+                <div class="summary-value">{{ total_results|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="summary-card">
+                <div class="summary-title">Total Reserve Price</div>
+                <div class="summary-value">{{ properties|sum_reserve_price|indian_currency }}</div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="summary-card">
+                <div class="summary-title">Total EMD Value</div>
+                <div class="summary-value">{{ properties|sum_emd|indian_currency }}</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h4 class="fw-bold mb-1">{{ total_results|default:0 }} Assets Found</h4>
+            <div class="filter-pills mt-2">
+                {% for key, value in request.GET.items %}
+                    {% if value and key != 'page' %}
+                    <span class="filter-tag">
+                        {{ key|title }}: <strong>{{ value }}</strong>
+                        <i class="bi bi-x-circle-fill ms-1" onclick="removeFilter('{{ key }}')" style="cursor:pointer"></i>
+                    </span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <div class="btn-group border rounded-pill overflow-hidden bg-white shadow-sm">
+                <button class="btn btn-sm btn-light px-3 active" onclick="setSort('newest')">Newest</button>
+                <button class="btn btn-sm btn-light px-3" onclick="setSort('price_desc')">Price ↓</button>
+                <button class="btn btn-sm btn-light px-3" onclick="setSort('price_asc')">Price ↑</button>
+            </div>
+        </div>
+    </div>
+
+    {% if properties %}
+    <div class="row g-4">
+        {% for property in properties %}
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="card auction-card">
+                <div class="img-container">
+                    <div class="status-pill status-live">
+                        <span class="spinner-grow spinner-grow-sm me-2" style="width: 8px; height: 8px;"></span> Live Auction
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800" alt="{{ property.Title|default:'Premium Asset' }}">
+                    
+                    <div class="position-absolute bottom-0 start-0 m-3">
+                        <span class="badge badge-custom text-dark shadow-sm px-2 py-2 rounded-2 small">
+                            <i class="bi bi-bank me-1 text-primary"></i> {{ property.Bank.Name|default:"SBI"|upper }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-body pt-2 pb-1">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <h6 class="fw-800 text-truncate mb-0" style="max-width: 65%;">{{ property.Title|default:"Premium Asset" }}</h6>
+                        <span class="text-primary fw-bold small">
+                            {% with reserve_price=property.Reserve_price|default:12500000 %}
+                                {{ reserve_price|indian_currency }}
+                            {% endwith %}
+                        </span>
+                    </div>
+                    <p class="text-muted mb-2" style="font-size: 0.75rem;">
+                        <i class="bi bi-geo-alt-fill"></i> {{ property.City|default:"Mumbai" }}, India
+                    </p>
+
+                    <div class="metric-grid">
+                        <div class="metric-item">
+                            <span>Reserve Price</span>
+                            <strong>
+                                {% with reserve_price=property.Reserve_price|default:12500000 %}
+                                    {{ reserve_price|indian_currency }}
+                                {% endwith %}
+                            </strong>
+                        </div>
+                        <div class="metric-item">
+                            <span>EMD (10%)</span>
+                            <strong>
+                                {% with reserve_price=property.Reserve_price|default:12500000 emd=property.EMD_amount|default:1250000 %}
+                                    {% if emd %}
+                                        {{ emd|indian_currency }}
+                                    {% else %}
+                                        {{ reserve_price|multiply:0.1|indian_currency }}
+                                    {% endif %}
+                                {% endwith %}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer pt-1 pb-2">
+                    <div class="row g-1">
+                        <div class="col-10">
+                            <a href="{{ property.get_absolute_url|default:'#' }}" class="btn btn-premium btn-sm">
+                                View More <i class="bi bi-arrow-right-short ms-1"></i>
+                            </a>
+                        </div>
+                        <div class="col-2">
+                            <button class="btn btn-light btn-sm w-100 rounded-3 border bookmark-btn">
+                                <i class="bi bi-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <nav aria-label="Search results pagination">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% url_replace page=page_obj.previous_page_number %}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% url_replace page=num %}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% url_replace page=page_obj.next_page_number %}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <p class="text-center text-muted mt-2">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </p>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="row">
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-search-heart display-4 text-muted"></i>
+            <h5 class="mt-3 fw-bold">No Assets Found</h5>
+            <p class="text-muted">Try adjusting your search criteria</p>
+            <a href="{% url 'advanced_search' %}" class="btn btn-primary mt-3">
+                <i class="bi bi-arrow-clockwise me-2"></i> Clear Filters
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Initial state before search -->
+    <div class="row text-center py-5">
+        <div class="col-12">
+            <i class="bi bi-search display-1 text-primary opacity-25"></i>
+            <h4 class="mt-4 fw-bold">Start Your Search</h4>
+            <p class="text-muted">Use the filters above to find bank-auctioned properties</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const searchForm = document.getElementById('searchForm');
+    const loader = document.getElementById('loadingOverlay');
+
+    // Show loading spinner on search
+    if (searchForm) {
+        searchForm.addEventListener('submit', () => {
+            loader.style.display = 'grid';
+        });
+    }
+
+    // Handle removing individual filter pills
+    function removeFilter(key) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete(key);
+        // If no params left except page, go back to empty search page
+        if (url.searchParams.toString() === "" || (url.searchParams.has('page') && url.searchParams.size === 1)) {
+            window.location.href = window.location.pathname;
+        } else {
+            window.location.href = url.toString();
+        }
+    }
+
+    // Sort functionality
+    function setSort(sortType) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort', sortType);
+        window.location.href = url.toString();
+    }
+
+    // Add active class to sort buttons based on current sort
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentSort = urlParams.get('sort') || 'newest';
+        
+        const sortButtons = document.querySelectorAll('.btn-group .btn');
+        sortButtons.forEach(button => {
+            if (button.textContent.includes('Newest') && currentSort === 'newest') {
+                button.classList.add('active');
+            } else if (button.textContent.includes('↓') && currentSort === 'price_desc') {
+                button.classList.add('active');
+            } else if (button.textContent.includes('↑') && currentSort === 'price_asc') {
+                button.classList.add('active');
+            } else {
+                button.classList.remove('active');
+            }
+            
+            button.addEventListener('click', function() {
+                sortButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Bookmark functionality
+        const bookmarkButtons = document.querySelectorAll('.bookmark-btn');
+        bookmarkButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const icon = this.querySelector('i');
+                if (icon.classList.contains('bi-bookmark')) {
+                    icon.classList.remove('bi-bookmark');
+                    icon.classList.add('bi-bookmark-fill', 'text-warning');
+                    // Here you would typically make an AJAX call to save the bookmark
+                    showToast('Property added to bookmarks', 'success');
+                } else {
+                    icon.classList.remove('bi-bookmark-fill', 'text-warning');
+                    icon.classList.add('bi-bookmark');
+                    // Here you would typically make an AJAX call to remove the bookmark
+                    showToast('Property removed from bookmarks', 'info');
+                }
+            });
+        });
+        
+        // Hide loader if it's still visible
+        if (loader) {
+            loader.style.display = 'none';
+        }
+    });
+
+    // Toast notification function
+    function showToast(message, type = 'info') {
+        // Remove existing toasts
+        const existingToasts = document.querySelectorAll('.custom-toast');
+        existingToasts.forEach(toast => toast.remove());
+        
+        // Create new toast
+        const toast = document.createElement('div');
+        toast.className = `custom-toast position-fixed top-0 end-0 m-3 p-3 rounded-3 shadow-lg border-0 text-white ${type === 'success' ? 'bg-success' : 'bg-info'}`;
+        toast.style.zIndex = '99999';
+        toast.style.minWidth = '300px';
+        toast.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="bi ${type === 'success' ? 'bi-check-circle' : 'bi-info-circle'} me-2 fs-5"></i>
+                <div>${message}</div>
+                <button type="button" class="btn-close btn-close-white ms-auto" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.remove();
+            }
+        }, 3000);
+    }
+</script>
+{% endblock %}

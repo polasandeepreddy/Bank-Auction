@@ -1,0 +1,668 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Search Results - "{{ query }}"{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Design System - Enterprise Standard */
+    :root {
+        --primary-dark: #0F172A;
+        --primary-blue: #1E40AF;
+        --primary-light: #3B82F6;
+        --accent-gold: #D97706;
+        --success: #059669;
+        --warning: #D97706;
+        --background: #F8FAFC;
+        --surface: #FFFFFF;
+        --border: #E2E8F0;
+        --text-primary: #1E293B;
+        --text-secondary: #64748B;
+        
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --radius-sm: 8px;
+        
+        --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        background-color: var(--background);
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        line-height: 1.5;
+    }
+
+    /* Hero Section */
+    .search-hero {
+        background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
+        padding: 2.5rem 0;
+        position: relative;
+        color: white;
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+
+    .search-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.05;
+        background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2v-4h4v-2h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2v-4h4v-2H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .badge-search {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(8px);
+        padding: 6px 16px;
+        border-radius: 100px;
+        font-size: 0.85rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Property Cards - Compact Version */
+    .property-card-wrapper {
+        height: 100%;
+        padding: 0.5rem;
+    }
+
+    .property-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+        min-height: 420px; /* Reduced from 520px */
+        max-height: 480px; /* Added max height */
+    }
+
+    .property-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-light);
+    }
+
+    .property-card-header {
+        background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
+        color: white;
+        padding: 1.25rem;
+        position: relative;
+        overflow: hidden;
+        min-height: 130px; /* Reduced from 160px */
+        flex-shrink: 0;
+    }
+
+    .property-card-header::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 50px;
+        height: 50px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 0 0 0 100%;
+    }
+
+    .property-id {
+        font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+        font-size: 0.8rem;
+        opacity: 0.9;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.25rem;
+    }
+
+    .property-title {
+        font-size: 1.1rem; /* Reduced from 1.25rem */
+        font-weight: 600;
+        margin: 0.25rem 0;
+        line-height: 1.3;
+        min-height: 2.8em; /* Reduced from 3.5em */
+        display: -webkit-box;
+        -webkit-line-clamp: 2; /* Reduced from 3 lines */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .property-location {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.85rem; /* Reduced from 0.9rem */
+        opacity: 0.9;
+        margin-top: 0.25rem;
+        line-height: 1.2;
+    }
+
+    .property-card-body {
+        padding: 1.25rem; /* Reduced from 1.5rem */
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .stat-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0; /* Reduced from 0.75rem */
+        border-bottom: 1px solid var(--border);
+        min-height: 40px; /* Reduced from 48px */
+    }
+
+    .stat-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .stat-row:first-child {
+        padding-top: 0;
+    }
+
+    .stat-label {
+        font-size: 0.8rem; /* Reduced from 0.85rem */
+        color: var(--text-secondary);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 0.95rem; /* Reduced from 1rem */
+        font-weight: 600;
+        color: var(--primary-dark);
+        text-align: right;
+        flex: 1;
+        min-width: 100px; /* Reduced from 120px */
+    }
+
+    .stat-value.price {
+        color: var(--primary-blue);
+    }
+
+    .stat-value.emd {
+        color: var(--success);
+    }
+
+    /* Status Badge - Compact */
+    .status-badge {
+        position: absolute;
+        top: 1.25rem; /* Reduced from 1.5rem */
+        right: 1.25rem; /* Reduced from 1.5rem */
+        padding: 4px 10px; /* Reduced from 6px 12px */
+        border-radius: 100px;
+        font-size: 0.7rem; /* Reduced from 0.75rem */
+        font-weight: 600;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        backdrop-filter: blur(4px);
+    }
+
+    .status-active {
+        background: rgba(5, 150, 105, 0.15);
+        color: var(--success);
+        border: 1px solid rgba(5, 150, 105, 0.3);
+    }
+
+    .status-upcoming {
+        background: rgba(217, 119, 6, 0.15);
+        color: var(--accent-gold);
+        border: 1px solid rgba(217, 119, 6, 0.3);
+    }
+
+    .status-closed {
+        background: rgba(100, 116, 139, 0.15);
+        color: var(--text-secondary);
+        border: 1px solid rgba(100, 116, 139, 0.3);
+    }
+
+    /* Timeline - Compact */
+    .timeline-small {
+        font-size: 0.75rem; /* Reduced from 0.8rem */
+        color: var(--text-secondary);
+        margin-top: 1px;
+    }
+
+    /* Action Button - Compact */
+    .btn-view-full {
+        display: block;
+        width: 100%;
+        background: var(--primary-light);
+        color: white;
+        border: none;
+        padding: 10px; /* Reduced from 12px */
+        border-radius: var(--radius-sm);
+        font-weight: 500;
+        font-size: 0.9rem; /* Added font size */
+        transition: var(--transition);
+        text-align: center;
+        text-decoration: none;
+        margin-top: auto;
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .btn-view-full:hover {
+        background: var(--primary-blue);
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1.5rem; /* Reduced from 4rem 2rem */
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 2px dashed var(--border);
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .empty-state-icon {
+        font-size: 3rem; /* Reduced from 4rem */
+        color: var(--border);
+        margin-bottom: 1.25rem;
+        opacity: 0.5;
+    }
+
+    /* Results Meta */
+    .results-meta {
+        background: var(--surface);
+        padding: 1rem; /* Reduced from 1.25rem */
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        margin-bottom: 1.5rem; /* Reduced from 2rem */
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .search-query {
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--primary-blue);
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        font-family: 'SF Mono', monospace;
+        font-size: 0.85rem;
+        word-break: break-word;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+        .search-hero {
+            padding: 2rem 0;
+        }
+        
+        .property-card {
+            min-height: 380px; /* Reduced from 480px */
+            max-height: 420px;
+        }
+        
+        .property-card-wrapper {
+            padding: 0.25rem;
+        }
+        
+        .property-card-header {
+            padding: 1rem;
+            min-height: 110px;
+        }
+        
+        .property-card-body {
+            padding: 1rem;
+        }
+        
+        .property-title {
+            font-size: 1rem;
+            min-height: 2.6em;
+            -webkit-line-clamp: 2;
+        }
+        
+        .stat-row {
+            padding: 0.4rem 0;
+            min-height: 36px;
+        }
+        
+        .stat-value {
+            font-size: 0.9rem;
+            min-width: 80px;
+        }
+        
+        .btn-view-full {
+            padding: 8px;
+            font-size: 0.85rem;
+        }
+        
+        .results-meta {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.5rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .property-card {
+            min-height: 360px;
+            max-height: 400px;
+        }
+        
+        .stat-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.15rem;
+            padding: 0.35rem 0;
+        }
+        
+        .stat-value {
+            text-align: left;
+            min-width: auto;
+            width: 100%;
+        }
+        
+        .property-location {
+            font-size: 0.8rem;
+        }
+    }
+
+    /* Extra Small Devices */
+    @media (max-width: 400px) {
+        .property-card {
+            min-height: 340px;
+        }
+        
+        .property-title {
+            font-size: 0.95rem;
+        }
+        
+        .stat-label, .stat-value {
+            font-size: 0.85rem;
+        }
+    }
+
+    /* Print Styles */
+    @media print {
+        .no-print { display: none !important; }
+        .search-hero { 
+            background: white !important; 
+            color: black !important; 
+            padding: 0; 
+        }
+        .property-card { 
+            break-inside: avoid;
+            border: 1px solid #ddd;
+            box-shadow: none;
+            min-height: auto !important;
+        }
+        .btn-view-full { display: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="search-hero">
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="badge-search mb-3">
+            <i class="bi bi-search me-1"></i> Advanced Search Results
+        </div>
+        <h1 class="display-6 fw-bold mb-3">Bank Auction Assets</h1>
+        <p class="opacity-90 mb-0">Properties verified by financial institutions</p>
+    </div>
+</header>
+
+<div class="container mb-5">
+    <!-- Results Meta -->
+    <div class="results-meta">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div>
+                <span class="fw-medium">{{ properties|length }}</span>
+                <span class="text-secondary"> properties found</span>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <i class="bi bi-search text-primary" style="font-size: 0.9rem;"></i>
+                <span class="text-secondary" style="font-size: 0.9rem;">Search:</span>
+                <span class="search-query">"{{ query }}"</span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'download_search_results' %}?query={{ query|urlencode }}" class="btn btn-success btn-sm">
+                <i class="bi bi-download me-1"></i>Export
+            </a>
+            {% endif %}
+            <a href="{% url 'home' %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Home
+            </a>
+        </div>
+    </div>
+
+    {% if properties %}
+    <!-- Property Cards Grid -->
+    <div class="row">
+        {% for property in properties %}
+        <div class="col-xl-4 col-lg-6 col-md-6 mb-3">
+            <div class="property-card-wrapper">
+                <div class="property-card">
+                    <!-- Status Badge -->
+                    <div class="status-badge">
+                        {% now "Y-m-d H:i:s" as now %}
+                        {% if now < property.Auction_start_date|date:"Y-m-d H:i:s" %}
+                            <span class="status-upcoming">
+                                <i class="bi bi-clock" style="font-size: 0.65rem;"></i> Upcoming
+                            </span>
+                        {% elif now > property.Auction_end_date|date:"Y-m-d H:i:s" %}
+                            <span class="status-closed">
+                                <i class="bi bi-calendar-x" style="font-size: 0.65rem;"></i> Closed
+                            </span>
+                        {% else %}
+                            <span class="status-active">
+                                <i class="bi bi-lightning-charge" style="font-size: 0.65rem;"></i> Live
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Card Header -->
+                    <div class="property-card-header">
+                        <div class="property-id">#{{ property.Auction_id }}</div>
+                        <h3 class="property-title">{{ property.Property_Title }}</h3>
+                        <div class="property-location">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>{{ property.Location }}, {{ property.City }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="property-card-body">
+                        <!-- Bank -->
+                        <div class="stat-row">
+                            <span class="stat-label">
+                                <i class="bi bi-bank"></i>
+                                <span>Bank</span>
+                            </span>
+                            <span class="stat-value">{{ property.Bank|default:"-"|truncatechars:18 }}</span>
+                        </div>
+
+                        <!-- Reserve Price -->
+                        <div class="stat-row">
+                            <span class="stat-label">
+                                <i class="bi bi-tag"></i>
+                                <span>Reserve Price</span>
+                            </span>
+                            <span class="stat-value price">₹{{ property.Reserve_price|indian_currency }}</span>
+                        </div>
+
+                        <!-- EMD Amount -->
+                        <div class="stat-row">
+                            <span class="stat-label">
+                                <i class="bi bi-shield-check"></i>
+                                <span>EMD Amount</span>
+                            </span>
+                            <span class="stat-value emd">₹{{ property.EMD_amount|indian_currency }}</span>
+                        </div>
+
+                        <!-- Auction Date -->
+                        <div class="stat-row">
+                            <span class="stat-label">
+                                <i class="bi bi-calendar-event"></i>
+                                <span>Auction Date</span>
+                            </span>
+                            <div class="stat-value">
+                                <div>{{ property.Auction_start_date|date:"d M Y" }}</div>
+                                <div class="timeline-small">{{ property.Auction_start_date|date:"h:i A" }}</div>
+                            </div>
+                        </div>
+
+                        <!-- View Details Button -->
+                        <a href="{{ property.get_absolute_url }}" class="btn-view-full">
+                            <i class="bi bi-eye"></i>View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Results Footer -->
+    <div class="d-flex justify-content-between align-items-center mt-4 p-3 bg-light rounded no-print">
+        <div class="d-flex align-items-center gap-2">
+            <div class="filter-badge">
+                <i class="bi bi-funnel"></i>
+                <span>{{ properties|length }} results</span>
+            </div>
+            <small class="text-muted" style="font-size: 0.8rem;">Click any card for complete details</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'home' %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <i class="bi bi-search"></i>
+        </div>
+        <h3 class="h5 mb-2">No Properties Found</h3>
+        <p class="text-secondary mb-3" style="font-size: 0.9rem;">No properties match your search criteria.</p>
+        <div class="d-flex flex-column gap-2 align-items-center">
+            <a href="{% url 'home' %}" class="btn btn-primary px-3 btn-sm">
+                <i class="bi bi-house me-1"></i>Browse Properties
+            </a>
+            <small class="text-muted" style="font-size: 0.75rem;">Try different search terms</small>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add animation to cards on load
+        const cards = document.querySelectorAll('.property-card');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(15px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 50);
+        });
+
+        // Add hover effect to status badges
+        const statusBadges = document.querySelectorAll('.status-badge');
+        statusBadges.forEach(badge => {
+            badge.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.03)';
+                this.style.transition = 'transform 0.15s ease';
+            });
+            
+            badge.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+
+        // Search query highlight
+        const query = "{{ query|lower|escapejs }}";
+        if (query && query.length > 2) {
+            const titles = document.querySelectorAll('.property-title');
+            titles.forEach(title => {
+                const originalText = title.textContent;
+                const lowerText = originalText.toLowerCase();
+                if (lowerText.includes(query)) {
+                    const regex = new RegExp(`(${query})`, 'gi');
+                    const highlighted = originalText.replace(regex, '<mark style="background-color: rgba(255, 215, 0, 0.2); padding: 1px 0; border-radius: 2px;">$1</mark>');
+                    title.innerHTML = highlighted;
+                }
+            });
+        }
+        
+        // Optimize card heights dynamically based on content
+        function optimizeCardHeights() {
+            if (window.innerWidth >= 768) {
+                const cardWrappers = document.querySelectorAll('.property-card-wrapper');
+                let maxHeight = 0;
+                
+                // Find max height in current row
+                cardWrappers.forEach(wrapper => {
+                    const card = wrapper.querySelector('.property-card');
+                    card.style.height = 'auto';
+                    const cardHeight = card.offsetHeight;
+                    if (cardHeight > maxHeight) {
+                        maxHeight = cardHeight;
+                    }
+                });
+                
+                // Set all cards to max height (but not exceed max-height)
+                const maxAllowedHeight = 480;
+                const finalHeight = Math.min(maxHeight, maxAllowedHeight);
+                
+                cardWrappers.forEach(wrapper => {
+                    const card = wrapper.querySelector('.property-card');
+                    card.style.height = finalHeight + 'px';
+                });
+            } else {
+                // On mobile, use auto height
+                const cards = document.querySelectorAll('.property-card');
+                cards.forEach(card => {
+                    card.style.height = 'auto';
+                });
+            }
+        }
+        
+        // Run on load and resize
+        setTimeout(optimizeCardHeights, 100);
+        window.addEventListener('resize', optimizeCardHeights);
+        
+        // Recalculate heights after images load
+        window.addEventListener('load', optimizeCardHeights);
+    });
+</script>
+{% endblock %}

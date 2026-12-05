@@ -1,0 +1,430 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>{% block title %}Bank Auctions{% endblock %}</title>
+
+    <!-- Add Bootstrap CSS (only one version - 5.3.3) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Add Font Awesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/voice_to_text.css' %}">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'images/Jayarama logo2.png' %}">
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .content-wrapper {
+            flex: 1 0 auto;
+        }
+        
+        main {
+            flex: 1 0 auto;
+        }
+        
+        /* Navbar Styles */
+        .navbar-nav .nav-item {
+            margin-right: 10px;
+        }
+        
+        .navbar-nav .dropdown:hover .dropdown-menu {
+            display: block;
+            margin-top: 0;
+        }
+        
+        .navbar {
+            background-color: #006680 !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .navbar-brand span {
+            color: orange;
+        }
+        
+        .nav-link {
+            color: white !important;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: orange !important;
+        }
+        
+        .nav-link.active {
+            color: orange !important;
+        }
+        
+        .nav-item .icon {
+            margin-right: 5px;
+        }
+        
+        /* Dropdown Menu Styles */
+        .navbar-nav .dropdown-menu {
+            background-color: #004d66;
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.15);
+            padding: 10px 0;
+            min-width: 200px;
+            animation: fadeInDown 0.3s ease;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .navbar-nav .dropdown-item {
+            color: white;
+            font-size: 16px;
+            padding: 12px 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-nav .dropdown-item:hover {
+            background-color: orange;
+            color: #004d66;
+            font-weight: bold;
+            padding-left: 25px;
+        }
+        
+        .navbar-nav .dropdown-toggle::after {
+            border-top-color: white !important;
+        }
+        
+        .navbar-nav .dropdown-menu-end {
+            right: 0;
+            left: auto;
+        }
+        
+        /* Voice Mic Styles */
+        .voice-mic {
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 50%;
+            padding: 8px;
+            margin-left: 8px;
+            cursor: pointer;
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+        
+        .voice-mic:hover {
+            background: #f0f0f0;
+            transform: translateY(-50%) scale(1.1);
+        }
+        
+        .voice-mic i {
+            color: #333;
+        }
+        
+        .voice-mic .waveform {
+            display: none;
+            width: 30px;
+            height: 10px;
+            margin-top: 5px;
+            background: repeating-linear-gradient(
+                to right,
+                #333 0 2px,
+                transparent 2px 4px
+            );
+            animation: wave 0.6s linear infinite;
+        }
+        
+        .voice-mic.listening .waveform {
+            display: block;
+        }
+        
+        @keyframes wave {
+            0% { transform: scaleY(1); }
+            50% { transform: scaleY(1.8); }
+            100% { transform: scaleY(1); }
+        }
+        
+        /* Footer Styles */
+        footer {
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .hover-white {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-white:hover {
+            color: white !important;
+            transform: translateY(-2px);
+        }
+        
+        .transition {
+            transition: all 0.3s ease;
+        }
+        
+        .bg-white-50 {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .text-white-50 {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+        
+        footer a {
+            position: relative;
+            display: inline-block;
+            text-decoration: none;
+        }
+        
+        footer a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 50%;
+            background-color: orange;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        footer a:hover:after {
+            width: 80%;
+        }
+        
+        footer hr {
+            opacity: 0.2;
+        }
+        
+        .social-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .social-icon:hover {
+            background-color: orange;
+            transform: translateY(-3px);
+        }
+        
+        .social-icon:hover i {
+            color: #004d66 !important;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 20px;
+            }
+            
+            footer .row > div {
+                margin-bottom: 20px;
+            }
+            
+            footer .text-md-end {
+                text-align: center !important;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% url 'login' as login_url %}
+    {% url 'signup' as signup_url %}
+
+    {% if request.path != login_url and request.path != signup_url %}
+    <nav class="navbar navbar-expand-lg navbar-dark flex-nowrap">
+        <div class="container-fluid">
+            <a class="navbar-brand fs-3 fw-bold" href="{% url 'home' %}">
+                <i class="fas fa-gavel me-2"></i>Bank Auctions
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="auctionDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-store me-1"></i>Types of Auctions
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="auctionDropdown">
+                            <li><a class="dropdown-item" href="{% url 'property_list' %}"><i class="fas fa-building me-2"></i>Property Auctions</a></li>
+                            <li><a class="dropdown-item" href="{% url 'gold_auction' %}"><i class="fas fa-coins me-2"></i>Gold Auctions</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'faqs' %}">
+                            <i class="fas fa-question-circle me-1"></i>FAQs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'about' %}">
+                            <i class="fas fa-info-circle me-1"></i>About Us
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'contact' %}">
+                            <i class="fas fa-envelope me-1"></i>Contact Us
+                        </a>
+                    </li>
+                    
+                    <!-- User Authentication Dropdown -->
+                    <li class="nav-item dropdown ms-lg-3">
+                        {% if user.is_authenticated %}
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user-circle me-1"></i>{{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                {% if user.is_staff or user.is_superuser %}
+                                    <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="fas fa-cog me-2"></i>Admin Panel</a></li>
+                                {% endif %}
+                                <li>
+                                    <form action="{% url 'logout' %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        {% else %}
+                            <a class="nav-link dropdown-toggle" href="#" id="authDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-sign-in-alt me-1"></i>Login / Signup
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="authDropdown">
+                                <li><a class="dropdown-item" href="{{ login_url }}"><i class="fas fa-key me-2"></i>Login</a></li>
+                                <li><a class="dropdown-item" href="{{ signup_url }}"><i class="fas fa-user-plus me-2"></i>Signup</a></li>
+                            </ul>
+                        {% endif %}
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>    
+    {% endif %}
+
+    <main class="flex-grow-1">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    {% if request.path != login_url and request.path != signup_url %}
+    <footer class="text-white py-4 mt-auto">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 col-md-4 mb-3 mb-md-0 text-center text-md-start">
+                    <h5 class="mb-3">
+                        <i class="fas fa-gavel me-2"></i>Bank Auctions
+                    </h5>
+                    <p class="small text-white-50 mb-0">
+                        Your trusted partner for quality auction products and services.
+                    </p>
+                </div>
+                
+                <div class="col-12 col-md-4 mb-3 mb-md-0">
+                    <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center h-100">
+                        <a href="{% url 'about' %}" class="text-white-50 text-decoration-none mx-3 my-1 my-sm-0 hover-white transition">
+                            <i class="fas fa-info-circle me-1"></i>About
+                        </a>
+                        <a href="{% url 'privacy' %}" class="text-white-50 text-decoration-none mx-3 my-1 my-sm-0 hover-white transition">
+                            <i class="fas fa-shield-alt me-1"></i>Privacy
+                        </a>
+                        <a href="{% url 'contact' %}" class="text-white-50 text-decoration-none mx-3 my-1 my-sm-0 hover-white transition">
+                            <i class="fas fa-envelope me-1"></i>Contact
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="col-12 col-md-4 text-center text-md-end">
+                    <div class="mb-2">
+                        <a href="#" class="text-white-50 mx-2 social-icon">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-white-50 mx-2 social-icon">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-white-50 mx-2 social-icon">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-white-50 mx-2 social-icon">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                    <div class="small text-white-50">
+                        <i class="far fa-copyright me-1"></i>{% now "Y" %} Mindful Products Pvt. Ltd.
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-3 bg-white-50">
+            
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p class="small text-white-50 mb-0">
+                        <i class="fas fa-heart text-danger me-1"></i>
+                        Made with mindfulness for your well-being
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>    
+    {% endif %}
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Optional: JavaScript for auto logout functionality -->
+    <script src="{% static 'javascript/auto_logout.js' %}" defer></script>
+
+    <!-- Voice-to-text script -->
+    <script src="{% static 'javascript/voice_to_text.js' %}" defer></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

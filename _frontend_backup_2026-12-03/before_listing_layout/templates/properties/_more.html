@@ -1,0 +1,13 @@
+{% load custom_filters %}
+{% if properties.has_next %}
+<div class="text-center mt-4">
+    <button type="button" class="btn btn-ghost px-4 py-2" id="load-more" data-next="{{ properties.next_page_number }}" hidden>Load more properties</button>
+</div>
+{% endif %}
+{% if properties.paginator.num_pages > 1 %}
+<nav class="d-flex justify-content-center gap-2 mt-3" aria-label="Pages" data-pager-fallback>
+    {% if properties.has_previous %}<a class="btn btn-ghost" href="?{% url_replace page=properties.previous_page_number %}">Previous</a>{% endif %}
+    <span class="align-self-center text-muted small">Page {{ properties.number }} of {{ properties.paginator.num_pages }}</span>
+    {% if properties.has_next %}<a class="btn btn-ghost" href="?{% url_replace page=properties.next_page_number %}">Next</a>{% endif %}
+</nav>
+{% endif %}

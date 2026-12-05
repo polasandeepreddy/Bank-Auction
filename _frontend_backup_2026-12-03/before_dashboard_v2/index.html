@@ -1,0 +1,42 @@
+{% extends "admin/index.html" %}
+{% load admin_dashboard %}
+
+{% block content %}
+{% admin_dashboard as dash %}
+<div class="dash">
+    {% if dash.actions %}
+    <h2 class="dash-title">What do you want to do?</h2>
+    <div class="dash-actions">
+        {% for item in dash.actions %}
+        <a class="dash-action" href="{{ item.url }}"><span aria-hidden="true">{{ item.icon }}</span>{{ item.label }}</a>
+        {% endfor %}
+        <a class="dash-action plain" href="{% url 'home' %}" target="_blank" rel="noopener"><span aria-hidden="true">🌐</span>Open website</a>
+    </div>
+    {% endif %}
+
+    {% if dash.cards %}
+    <div class="dash-cards">
+        {% for card in dash.cards %}
+        <a class="dash-card {{ card.tone }}" href="{{ card.url }}"><strong>{{ card.value }}</strong><span>{{ card.label }}</span></a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if dash.show_properties %}
+    <div class="dash-box">
+        <h2 class="dash-title">Auctions ending in the next 7 days</h2>
+        {% for item in dash.ending %}
+        <a class="dash-row" href="{% url 'admin:propertyapp_property_change' item.pk %}">
+            <span><strong>{{ item.Auction_id }}</strong> {{ item.Title }}<small>{{ item.Bank.Name }}, {{ item.City }}</small></span>
+            <span>{{ item.Auction_end_date|date:"d M Y, H:i" }}</span>
+        </a>
+        {% empty %}
+        <p class="dash-empty">No auctions end this week.</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <h2 class="dash-title">All sections</h2>
+</div>
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block title %}FAQs - Your Auction Website{% endblock %}
+
+{% block extra_css %}
+<style>
+    .faq-container {
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e9ecef;
+    }
+    
+    .faq-header {
+        background: linear-gradient(90deg, #2c3e50 0%, #4a6491 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f1f1f1;
+        margin-bottom: 30px;
+    }
+    
+    .accordion-button {
+        font-weight: 600;
+        color: #2c3e50;
+        background-color: rgba(248, 249, 250, 0.8);
+        border: 1px solid #e9ecef;
+        padding: 18px 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .accordion-button:not(.collapsed) {
+        color: #ffffff;
+        background-color: #3498db;
+        border-color: #3498db;
+        box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+    }
+    
+    .accordion-button:focus {
+        box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+        border-color: #3498db;
+    }
+    
+    .accordion-button::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%232c3e50'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+        transition: transform 0.3s ease;
+    }
+    
+    .accordion-button:not(.collapsed)::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23ffffff'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+    }
+    
+    .accordion-body {
+        background-color: #ffffff;
+        padding: 20px 25px;
+        border-left: 3px solid #3498db;
+        line-height: 1.7;
+    }
+    
+    .accordion-item {
+        border: 1px solid #e9ecef;
+        border-radius: 8px !important;
+        overflow: hidden;
+        margin-bottom: 15px;
+    }
+    
+    .faq-search-container {
+        max-width: 600px;
+        margin: 0 auto 40px;
+    }
+    
+    .faq-category-badge {
+        font-size: 0.75rem;
+        padding: 3px 10px;
+        border-radius: 20px;
+        margin-left: 10px;
+        font-weight: 600;
+    }
+    
+    .faq-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 40px;
+        flex-wrap: wrap;
+    }
+    
+    .faq-action-btn {
+        padding: 10px 25px;
+        border-radius: 30px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .contact-link {
+        color: #3498db;
+        font-weight: 600;
+        text-decoration: none;
+        border-bottom: 1px dashed #3498db;
+        transition: all 0.2s ease;
+    }
+    
+    .contact-link:hover {
+        color: #1d6fa5;
+        border-bottom: 1px solid #1d6fa5;
+        text-decoration: none;
+    }
+    
+    .faq-icon {
+        margin-right: 10px;
+        font-size: 1.1em;
+    }
+    
+    .no-results {
+        display: none;
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+    
+    @media (max-width: 768px) {
+        .faq-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .faq-action-btn {
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .accordion-button {
+            padding: 15px;
+            font-size: 0.95rem;
+        }
+        
+        .accordion-body {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="faq-container p-4 p-md-5">
+        <h1 class="faq-header text-center mb-3">Frequently Asked Questions</h1>
+        <p class="text-center text-muted mb-5">Find quick answers to common questions about our auction platform. Can't find what you're looking for? <a href="{% url 'contact' %}" class="contact-link">Contact our support team</a>.</p>
+        
+        <!-- FAQ Search -->
+        <div class="faq-search-container">
+            <div class="input-group mb-4">
+                <span class="input-group-text bg-light border-end-0">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" class="form-control border-start-0" id="faqSearch" placeholder="Search for questions or keywords...">
+                <button class="btn btn-outline-secondary" type="button" id="clearSearch">Clear</button>
+            </div>
+        </div>
+        
+        <!-- No Results Message -->
+        <div class="no-results" id="noResults">
+            <i class="fas fa-search fa-3x mb-3"></i>
+            <h4>No matching FAQs found</h4>
+            <p class="text-muted">Try searching with different keywords or browse all questions below.</p>
+        </div>
+        
+        <!-- FAQ Accordion -->
+        <div class="accordion" id="faqAccordion">
+            
+            <!-- Category: General -->
+            <h4 class="mt-4 mb-3 text-primary"><i class="fas fa-info-circle faq-icon"></i>General Questions</h4>
+            
+            <div class="accordion-item" data-category="general">
+                <h2 class="accordion-header" id="headingOne">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                        What is this website about?
+                        <span class="faq-category-badge bg-primary text-white ms-auto">General</span>
+                    </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        <p>This website is a comprehensive auction platform designed for property and asset auctions. We partner with banks, financial institutions, and government agencies to bring you verified auction listings across various categories including residential properties, commercial real estate, and gold auctions.</p>
+                        <p class="mb-0">Our platform provides a transparent, secure, and user-friendly environment for both buyers and sellers in the auction marketplace.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Category: Participation -->
+            <h4 class="mt-5 mb-3 text-success"><i class="fas fa-gavel faq-icon"></i>Auction Participation</h4>
+            
+            <div class="accordion-item" data-category="participation">
+                <h2 class="accordion-header" id="headingTwo">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                        How do I participate in an auction?
+                        <span class="faq-category-badge bg-success text-white ms-auto">Participation</span>
+                    </button>
+                </h2>
+                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        <p>To participate in an auction, follow these steps:</p>
+                        <ol>
+                            <li><strong>Register an account</strong> - Complete the registration form with your personal details</li>
+                            <li><strong>Verify your identity</strong> - Submit necessary documents for verification</li>
+                            <li><strong>Browse auctions</strong> - Explore available listings that match your interests</li>
+                            <li><strong>Submit EMD</strong> - Deposit the Earnest Money Deposit (EMD) for auctions you wish to bid on</li>
+                            <li><strong>Place your bid</strong> - Participate in the live or scheduled auction</li>
+                        </ol>
+                        <p class="mb-0">Detailed participation guides are available in our <a href="#" class="contact-link">help center</a>.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item" data-category="participation">
+                <h2 class="accordion-header" id="headingFive">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                        Is there a registration fee?
+                        <span class="faq-category-badge bg-success text-white ms-auto">Participation</span>
+                    </button>
+                </h2>
+                <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        <p><strong>No, registration is completely free.</strong> Creating an account on our platform doesn't require any payment.</p>
+                        <p class="mb-0">However, to participate in specific auctions, you may need to submit an Earnest Money Deposit (EMD) as per the auction terms. This deposit is typically refundable if you don't win the auction.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Category: Properties -->
+            <h4 class="mt-5 mb-3 text-warning"><i class="fas fa-home faq-icon"></i>Properties & Assets</h4>
+            
+            <div class="accordion-item" data-category="properties">
+                <h2 class="accordion-header" id="headingThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                        What types of properties are available for auction?
+                        <span class="faq-category-badge bg-warning text-white ms-auto">Properties</span>
+                    </button>
+                </h2>
+                <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        <p>We offer a diverse range of auction properties and assets:</p>
+                        <ul>
+                            <li><strong>Residential Properties:</strong> Apartments, houses, villas, and plots</li>
+                            <li><strong>Commercial Properties:</strong> Office spaces, retail shops, warehouses, and industrial land</li>
+                            <li><strong>Gold & Precious Metals:</strong> Gold coins, bars, and jewelry auctions</li>
+                            <li><strong>Vehicles:</strong> Cars, motorcycles, and commercial vehicles</li>
+                            <li><strong>Other Assets:</strong> Machinery, equipment, and seized assets</li>
+                        </ul>
+                        <p class="mb-0">All our listings come from verified sources including banks, financial institutions, and government agencies, ensuring transparency and legitimacy.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Category: Payments -->
+            <h4 class="mt-5 mb-3 text-danger"><i class="fas fa-credit-card faq-icon"></i>Payments & Fees</h4>
+            
+            <div class="accordion-item" data-category="payments">
+                <h2 class="accordion-header" id="headingSix">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix" aria-expanded="false" aria-controls="collapseSix">
+                        What payment methods are accepted?
+                        <span class="faq-category-badge bg-danger text-white ms-auto">Payments</span>
+                    </button>
+                </h2>
+                <div id="collapseSix" class="accordion-collapse collapse" aria-labelledby="headingSix" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        <p>We offer multiple secure payment options for your convenience:</p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul>
+                                    <li><strong>Bank Transfers</strong> (NEFT/RTGS/IMPS)</li>
+                                    <li><strong>Credit/Debit Cards</strong> (Visa, MasterCard, RuPay)</li>
+                                    <li><strong>Online Wallets</strong> (Paytm, Google Pay, PhonePe)</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul>
+                                    <li><strong>UPI Payments</strong></li>
+                                    <li><strong>Cheque/Demand Draft</strong></li>
+                                    <li><strong>Net Banking</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <p class="mb-0"><strong>Note:</strong> Payment methods may vary based on the specific auction requirements. Always check the auction details for accepted payment options.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Category: Support -->
+            <h4 class="mt-5 mb-3 text-info"><i class="fas fa-headset faq-icon"></i>Support & Contact</h4>
+            
+            <div class="accordion-item" data-category="support">
+                <h2 class="accordion-header" id="headingFour">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                        How do I contact support?
+                        <span class="faq-category-badge bg-info text-white ms-auto">Support</span>
+                    </button>
+                </h2>
+                <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        <p>We offer multiple support channels to assist you:</p>
+                        <ul>
+                            <li><strong>Email:</strong> support@auctionwebsite.com (Response within 24 hours)</li>
+                            <li><strong>Phone:</strong> +1-800-123-4567 (Monday to Friday, 9 AM to 6 PM)</li>
+                            <li><strong>Live Chat:</strong> Available on our website during business hours</li>
+                            <li><strong>Visit our <a href="{% url 'contact' %}" class="contact-link">Contact Us</a> page</strong> for a detailed contact form</li>
+                            <li><strong>Learn more about us on the <a href="{% url 'about' %}" class="contact-link">About Us</a> page</strong></li>
+                        </ul>
+                        <p class="mb-0">For urgent auction-related queries, please mention the auction ID in your communication for faster resolution.</p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Call to Action -->
+        <div class="faq-actions">
+            <a href="{% url 'contact' %}" class="btn btn-primary faq-action-btn">
+                <i class="fas fa-envelope me-2"></i> Contact Support
+            </a>
+            <a href="#" class="btn btn-outline-primary faq-action-btn">
+                <i class="fas fa-file-alt me-2"></i> View Auction Guide
+            </a>
+            <a href="#" class="btn btn-success faq-action-btn">
+                <i class="fas fa-play-circle me-2"></i> Watch Tutorials
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const faqSearch = document.getElementById('faqSearch');
+        const clearSearchBtn = document.getElementById('clearSearch');
+        const noResults = document.getElementById('noResults');
+        const accordionItems = document.querySelectorAll('.accordion-item');
+        const accordionButtons = document.querySelectorAll('.accordion-button');
+        
+        // Search functionality
+        faqSearch.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            let visibleCount = 0;
+            
+            accordionItems.forEach(item => {
+                const question = item.querySelector('.accordion-button').textContent.toLowerCase();
+                const answer = item.querySelector('.accordion-body').textContent.toLowerCase();
+                
+                if (question.includes(searchTerm) || answer.includes(searchTerm)) {
+                    item.style.display = 'block';
+                    visibleCount++;
+                    
+                    // Highlight search term
+                    if (searchTerm.length > 0) {
+                        highlightText(item, searchTerm);
+                    }
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            // Show/hide category headers based on visible items
+            document.querySelectorAll('h4.mt-5').forEach(header => {
+                const category = header.textContent.toLowerCase();
+                const nextItems = [];
+                let nextElement = header.nextElementSibling;
+                
+                // Collect all items until next category header
+                while (nextElement && !nextElement.classList.contains('mt-5')) {
+                    if (nextElement.classList.contains('accordion-item')) {
+                        nextItems.push(nextElement);
+                    }
+                    nextElement = nextElement.nextElementSibling;
+                }
+                
+                // Check if any item in this category is visible
+                const hasVisibleItem = nextItems.some(item => item.style.display !== 'none');
+                header.style.display = hasVisibleItem ? 'block' : 'none';
+            });
+            
+            // Show no results message if no matches
+            if (visibleCount === 0 && searchTerm.length > 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+            
+            // Clear highlights if search is empty
+            if (searchTerm.length === 0) {
+                clearHighlights();
+            }
+        });
+        
+        // Clear search functionality
+        clearSearchBtn.addEventListener('click', function() {
+            faqSearch.value = '';
+            faqSearch.dispatchEvent(new Event('input'));
+            faqSearch.focus();
+        });
+        
+        // Function to highlight search text
+        function highlightText(element, searchTerm) {
+            const body = element.querySelector('.accordion-body');
+            const button = element.querySelector('.accordion-button');
+            
+            // Remove existing highlights
+            const existingHighlights = body.querySelectorAll('.highlight');
+            existingHighlights.forEach(highlight => {
+                const parent = highlight.parentNode;
+                parent.replaceChild(document.createTextNode(highlight.textContent), highlight);
+                parent.normalize();
+            });
+            
+            // Highlight in accordion body
+            highlightTextInNode(body, searchTerm);
+            
+            // Highlight in accordion button (question)
+            highlightTextInNode(button, searchTerm);
+        }
+        
+        function highlightTextInNode(node, searchTerm) {
+            if (node.nodeType === Node.TEXT_NODE) {
+                const text = node.textContent;
+                const regex = new RegExp(`(${searchTerm})`, 'gi');
+                const newText = text.replace(regex, '<span class="highlight bg-warning px-1 rounded">$1</span>');
+                
+                if (newText !== text) {
+                    const newSpan = document.createElement('span');
+                    newSpan.innerHTML = newText;
+                    node.parentNode.replaceChild(newSpan, node);
+                }
+            } else if (node.nodeType === Node.ELEMENT_NODE && node.childNodes) {
+                node.childNodes.forEach(child => {
+                    highlightTextInNode(child, searchTerm);
+                });
+            }
+        }
+        
+        // Function to clear all highlights
+        function clearHighlights() {
+            document.querySelectorAll('.highlight').forEach(highlight => {
+                const parent = highlight.parentNode;
+                parent.replaceChild(document.createTextNode(highlight.textContent), highlight);
+                parent.normalize();
+            });
+        }
+        
+        // Add smooth scrolling to accordion items
+        accordionButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Collapse all other items when one is opened (optional)
+                // if (this.getAttribute('aria-expanded') === 'false') {
+                //     const parentAccordion = this.closest('.accordion');
+                //     const openButtons = parentAccordion.querySelectorAll('.accordion-button[aria-expanded="true"]');
+                //     openButtons.forEach(openBtn => {
+                //         if (openBtn !== this) {
+                //             openBtn.click();
+                //         }
+                //     });
+                // }
+            });
+        });
+        
+        // Auto-expand first accordion item
+        if (accordionButtons.length > 0) {
+            accordionButtons[0].click();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'properties/base.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Sign Up{% endblock %}
+
+{% block content %}
+<div class="container-fluid d-flex justify-content-center align-items-center py-3" style="min-height: 100vh;">
+    <div class="col-md-4 col-sm-8 col-11">
+        <div class="card p-2 border-0 shadow-custom" data-aos="fade-up" data-aos-duration="800">
+            <div class="card-header text-center py-2 position-relative overflow-hidden">
+                <div class="gradient-overlay"></div>
+                <h5 class="mb-0 text-white position-relative">Create Account</h5>
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                    <div class="alert alert-danger text-center animate__animated animate__fadeIn">Please correct the errors below.</div>
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} text-center animate__animated animate__fadeIn small">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-6 mb-2">
+                            <label for="{{ form.username.id_for_label }}" class="form-label text-white small">Username</label>
+                            {{ form.username|add_class:"form-control dark-input small-input"|attr:"placeholder:Username" }}
+                        </div>
+                        <div class="col-6 mb-2">
+                            <label for="{{ form.email.id_for_label }}" class="form-label text-white small">Email</label>
+                            {{ form.email|add_class:"form-control dark-input small-input"|attr:"placeholder:Email" }}
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="{{ form.password1.id_for_label }}" class="form-label text-white small">Password</label>
+                        {{ form.password1|add_class:"form-control dark-input small-input"|attr:"placeholder:Password" }}
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="{{ form.password2.id_for_label }}" class="form-label text-white small">Confirm Password</label>
+                        {{ form.password2|add_class:"form-control dark-input small-input"|attr:"placeholder:Confirm Password" }}
+                    </div>
+
+                    <!-- Security Check -->
+                    <div class="mb-2 row align-items-center">
+                        <div class="col-12 col-sm-4 text-sm-end text-start text-white small">
+                            <label class="form-label">Security Check</label>
+                        </div>
+                        <div class="col-12 col-sm-8 mt-2 mt-sm-0">
+                            {{ form.captcha }}
+                            {{ form.captcha.errors }}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn neon-btn w-100 py-1 mt-1">Sign Up</button>
+                </form>
+
+                <p class="mt-2 text-center text-white small">Already have an account?
+                    <a href="{% url 'login' %}" class="text-decoration-none fw-bold text-info hover-link">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+<style>
+    body {
+        background: radial-gradient(circle at center, #1a2a3a, #0f172a);
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        overflow-y: auto;
+    }
+
+    .card {
+        background: rgba(20, 20, 20, 0.95);
+        border-radius: 10px;
+        backdrop-filter: blur(6px);
+        max-width: 400px;
+        margin: 0.5rem auto;
+    }
+
+    .shadow-custom {
+        box-shadow: 0 6px 18px rgba(0, 114, 255, 0.2),
+                    0 0 10px rgba(0, 198, 255, 0.1);
+    }
+
+    .card-header {
+        background: transparent;
+        border-bottom: none;
+        padding: 0.75rem;
+    }
+
+    .gradient-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, #00c6ff, #0072ff);
+        border-radius: 10px 10px 0 0;
+        z-index: 0;
+    }
+
+    .dark-input {
+        background-color: rgba(30, 30, 30, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 6px;
+        color: white;
+        height: 34px;
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8rem;
+    }
+
+    .dark-input:focus {
+        border-color: #00c6ff;
+        box-shadow: 0 0 0 0.15rem rgba(0, 198, 255, 0.25);
+        background-color: rgba(40, 40, 40, 0.8);
+    }
+
+    .neon-btn {
+        background: linear-gradient(135deg, #00c6ff, #0072ff);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        letter-spacing: 0.4px;
+        box-shadow: 0 0 8px rgba(0, 114, 255, 0.5);
+    }
+
+    .neon-btn:hover {
+        box-shadow: 0 0 14px rgba(0, 200, 255, 0.8);
+        transform: translateY(-1px);
+    }
+
+    .hover-link:hover {
+        text-decoration: underline;
+    }
+
+    .small {
+        font-size: 0.75rem !important;
+    }
+</style>
+{% endblock %}

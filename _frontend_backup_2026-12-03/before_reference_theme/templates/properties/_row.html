@@ -1,0 +1,69 @@
+{% load custom_filters %}
+{% with status=property.status %}
+<article class="listing panel reveal">
+    <div class="listing-head">
+        <div class="min-w-0">
+            <h2 class="listing-title"><a href="{{ property.get_absolute_url }}">{{ property.Title }}</a></h2>
+            <div class="listing-id">Property ID: {{ property.Auction_id }}</div>
+        </div>
+        <div class="d-flex gap-1">
+            <button type="button" class="icon-btn sm" data-watch="{{ property.pk }}" aria-label="Save to watchlist" title="Save"><i class="bi bi-bookmark"></i></button>
+            <button type="button" class="icon-btn sm" data-compare="{{ property.pk }}" aria-label="Add to compare" title="Compare"><i class="bi bi-arrow-left-right"></i></button>
+            <button type="button" class="icon-btn sm" data-share data-url="{{ property.get_absolute_url }}" data-title="{{ property.Title }}" aria-label="Share" title="Share"><i class="bi bi-share"></i></button>
+        </div>
+    </div>
+
+    <div class="listing-body">
+        <div class="listing-media">
+            <div class="ribbons">
+                <span class="ribbon {{ status }}">{% if status == 'live' %}Live Auction{% elif status == 'upcoming' %}Upcoming Auction{% else %}Auction Closed{% endif %}</span>
+                {% if property.Loan_available %}<span class="ribbon loan">Loan Available</span>{% endif %}
+            </div>
+            <a class="lot-media" href="{{ property.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+                <div class="lot-fallback"><i class="bi bi-building"></i></div>
+                {% if property.card_image %}<img src="{{ property.card_image }}" alt="" loading="lazy">{% endif %}
+            </a>
+        </div>
+        <dl class="listing-specs">
+            <div><i class="bi bi-arrows-fullscreen"></i><dt>Carpet Area</dt><dd>{{ property.Carpet_area|default:"NA" }}</dd></div>
+            <div><i class="bi bi-bounding-box"></i><dt>Built Up Area</dt><dd>{{ property.Built_up_area|default:"NA" }}</dd></div>
+            <div><i class="bi bi-buildings"></i><dt>Project Name</dt><dd>{{ property.Project_name|default:"NA" }}</dd></div>
+            <div><i class="bi bi-lamp"></i><dt>Furnished Status</dt><dd>{{ property.get_Furnished_status_display|default:"NA" }}</dd></div>
+            <div><i class="bi bi-key"></i><dt>Possession Type</dt><dd>{{ property.get_Possession_type_display|default:"NA" }}</dd></div>
+            <div><i class="bi bi-journal-text"></i><dt>Type of Action</dt><dd>{{ property.Action_type|default:"NA" }}</dd></div>
+            <div><i class="bi bi-calendar-event"></i><dt>Auction Start</dt><dd>{{ property.Auction_start_date|date:"d-m-Y H:i" }}</dd></div>
+            <div><i class="bi bi-calendar-check"></i><dt>Auction End</dt><dd>{{ property.Auction_end_date|date:"d-m-Y H:i" }}</dd></div>
+            <div><i class="bi bi-wallet2"></i><dt>EMD End</dt><dd>{{ property.EMD_submission_date|date:"d-m-Y H:i" }}</dd></div>
+            <div><i class="bi bi-eye"></i><dt>Inspection Start</dt><dd>{% if property.Inspection_start %}{{ property.Inspection_start|date:"d-m-Y H:i" }}{% else %}NA{% endif %}</dd></div>
+            <div><i class="bi bi-eye-slash"></i><dt>Inspection End</dt><dd>{% if property.Inspection_end %}{{ property.Inspection_end|date:"d-m-Y H:i" }}{% else %}NA{% endif %}</dd></div>
+            <div><i class="bi bi-cash-coin"></i><dt>EMD Amount</dt><dd>{{ property.EMD_amount|indian_currency_full }}</dd></div>
+        </dl>
+    </div>
+
+    <div class="listing-actions">
+        <div>
+            <div class="stat-cap">Reserve price</div>
+            <div class="listing-price">{{ property.Reserve_price|indian_currency_full }}</div>
+        </div>
+        <div class="small" data-countdown data-start="{{ property.Auction_start_date|date:'c' }}" data-end="{{ property.Auction_end_date|date:'c' }}"><span data-countdown-text></span></div>
+        <div class="listing-buttons">
+            <a class="btn btn-outline-accent" href="{% url 'contact' %}?ref={{ property.Auction_id|urlencode }}">Contact Us</a>
+            <a class="btn btn-outline-accent" href="{{ property.get_absolute_url }}">View Details</a>
+            {% if status == 'closed' %}
+            <a class="btn btn-brand" href="{% url 'contact' %}?ref={{ property.Auction_id|urlencode }}&amp;interested=1">Interested</a>
+            {% else %}
+            <a class="btn btn-brand" href="{{ property.get_absolute_url }}">View Auction</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="listing-foot">
+        <span><i class="bi bi-tag"></i>{{ property.Property_Title }}</span>
+        <span><i class="bi bi-bank"></i>{{ property.Bank.Name }}</span>
+        <span><i class="bi bi-geo-alt"></i>{{ property.Location }}, {{ property.City }}, {{ property.State }}{% if property.Pin_code %} - {{ property.Pin_code }}{% endif %}</span>
+    </div>
+    {% if property.Loan_available %}
+    <p class="listing-note">A loan offer is not a final sanction. It depends on the lender's terms and conditions.</p>
+    {% endif %}
+</article>
+{% endwith %}

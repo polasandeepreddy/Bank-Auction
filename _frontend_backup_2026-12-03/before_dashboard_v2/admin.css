@@ -1,0 +1,95 @@
+/* Admin theme: matches the website's orange and keeps Django's own layout. */
+:root, html[data-theme="light"] {
+    --primary: #e4520a;
+    --secondary: #17191f;
+    --accent: #ffb48a;
+    --header-bg: #17191f;
+    --header-color: #fff;
+    --header-branding-color: #fff;
+    --header-link-color: #fff;
+    --breadcrumbs-bg: #c94608;
+    --breadcrumbs-fg: #ffe3d3;
+    --breadcrumbs-link-fg: #fff;
+    --link-fg: #b8430a;
+    --link-hover-color: #8a2f05;
+    --link-selected-fg: #b8430a;
+    --button-bg: #c94608;
+    --button-hover-bg: #a93c08;
+    --default-button-bg: #17191f;
+    --default-button-hover-bg: #34373f;
+    --selected-row: #fff0e7;
+    --object-tools-bg: #5b5f6a;
+    --object-tools-hover-bg: #34373f;
+}
+html[data-theme="dark"] {
+    --primary: #e4520a;
+    --link-fg: #ff9157;
+    --link-hover-color: #ffb48a;
+    --link-selected-fg: #ff9157;
+    --selected-row: #3a2418;
+    --breadcrumbs-bg: #23262e;
+}
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) { --link-fg: #ff9157; --link-hover-color: #ffb48a; --selected-row: #3a2418; --breadcrumbs-bg: #23262e; }
+}
+
+/* Easier to read and tap */
+body { font-size: 14px; }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 6px; }
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], input[type=date], input[type=time], textarea, select, .vTextField { border-radius: 6px; padding: 8px 10px; }
+select { height: 38px; padding: 6px 10px; }
+.module { border-radius: 8px; overflow: hidden; }
+.module h2, .module caption, .inline-group h2 { background: var(--darkened-bg); color: var(--body-fg); font-size: 14px; font-weight: 700; padding: 11px 14px; text-transform: none; border-left: 4px solid var(--primary); }
+.module caption a.section { color: var(--body-fg); }
+fieldset .description { padding: 10px 14px; margin: 0; }
+.form-row { padding: 14px; }
+.help, div.help { font-size: 12px; }
+#changelist-filter { border-radius: 8px; }
+#changelist table tbody td, #changelist table tbody th { vertical-align: middle; padding: 10px 8px; }
+.change-form .submit-row { position: sticky; bottom: 0; z-index: 5; border-radius: 8px; border: 1px solid var(--hairline-color); }
+#id_Title, #id_Project_name { width: min(100%, 36em); }
+
+/* Dashboard */
+.dash { width: 100%; margin-bottom: 14px; }
+.dashboard #content { width: auto; max-width: 1100px; }
+.dash-title { font-size: 16px; font-weight: 700; margin: 6px 0 12px; }
+.dash-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+a.dash-action:link, a.dash-action:visited { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 8px; background: var(--button-bg); color: #fff; font-weight: 600; }
+a.dash-action:link:hover, a.dash-action:visited:hover { background: var(--button-hover-bg); color: #fff; }
+a.dash-action.plain:link, a.dash-action.plain:visited { background: transparent; border: 1px solid var(--primary); color: var(--link-fg); }
+.dash-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px; }
+a.dash-card:link, a.dash-card:visited { display: block; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--hairline-color); border-top: 4px solid var(--border-color); color: var(--body-fg); background: var(--body-bg); }
+a.dash-card:hover { box-shadow: 0 0 0 2px var(--primary); }
+a.dash-card strong { display: block; font-size: 28px; line-height: 1.2; }
+a.dash-card span { color: var(--body-quiet-color); }
+a.dash-card.live:link, a.dash-card.live:visited { border-top-color: #0f9d6b; }
+a.dash-card.upcoming:link, a.dash-card.upcoming:visited { border-top-color: #7c2fd6; }
+a.dash-card.warn:link, a.dash-card.warn:visited { border-top-color: #e0a526; }
+.dash-box { border: 1px solid var(--hairline-color); border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; }
+a.dash-row:link, a.dash-row:visited { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 0; border-top: 1px solid var(--hairline-color); color: var(--body-fg); }
+a.dash-row:hover { text-decoration: underline; }
+a.dash-row small { display: block; color: var(--body-quiet-color); }
+.dash-empty { color: var(--body-quiet-color); }
+
+/* List columns */
+.listing-cell { display: flex; gap: 12px; align-items: center; min-width: 230px; }
+.listing-cell img, .listing-cell .no-photo { width: 64px; height: 48px; flex: 0 0 64px; border-radius: 6px; object-fit: cover; }
+.listing-cell .no-photo { display: grid; place-items: center; background: var(--darkened-bg); color: var(--body-quiet-color); font-size: 10px; text-align: center; }
+.listing-cell small { display: block; font-weight: 400; color: var(--body-quiet-color); }
+.tag { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; background: #5b5f6a; }
+.tag.live { background: #0b7a52; }
+.tag.upcoming { background: #6a27b8; }
+.tag.warn { background: #8a5a00; }
+.tag.ok { background: #0b7a52; }
+.nowrap { white-space: nowrap; }
+
+/* Form helpers added by admin.js */
+.money-hint { display: block; margin: 5px 0 0 8px; font-weight: 600; color: var(--link-fg); }
+.photo-preview { display: block; margin-top: 8px; max-width: 220px; max-height: 160px; border-radius: 8px; }
+.current-photo { max-width: 220px; max-height: 160px; border-radius: 8px; object-fit: cover; }
+
+.module caption a.section:link, .module caption a.section:visited { color: var(--body-fg); }
+.column-bank_name, .field-bank_name { min-width: 150px; }
+@media (max-width: 767px) {
+    .change-form .submit-row { position: static; }
+}

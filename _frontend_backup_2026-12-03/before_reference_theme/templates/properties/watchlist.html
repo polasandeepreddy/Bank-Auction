@@ -1,0 +1,14 @@
+{% extends 'properties/base.html' %}
+{% block title %}My watchlist | Bank Auctions{% endblock %}
+{% block content %}
+<section class="hero hero-compact"><div class="hero-grid"></div><div class="container">
+    <span class="eyebrow"><i class="bi bi-bookmark"></i> Saved on this device</span>
+    <h1 class="mb-1">My watchlist</h1>
+    <p class="lead mb-0" id="watch-summary"></p>
+</div></section>
+<div class="container section">
+    <div class="d-flex justify-content-end gap-2 mb-3"><a class="btn btn-ghost" href="{% url 'compare' %}"><i class="bi bi-arrow-left-right me-1"></i>Compare</a><a class="btn btn-ghost" href="{% url 'advanced_search' %}">Add more</a></div>
+    <div class="card-grid" id="watch-root"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    <noscript><p>The watchlist needs JavaScript.</p></noscript>
+</div>
+{% endblock %}

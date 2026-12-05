@@ -1,0 +1,910 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Institutional Auction Intelligence | Premium Portal{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --brand-primary: #0f172a;
+            --brand-accent: #2563eb;
+            --surface-ground: #f8fafc;
+            --glass-stroke: rgba(255, 255, 255, 0.18);
+            --transition-smooth: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--surface-ground);
+            color: #334155;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at top left, rgba(37, 99, 235, 0.05), transparent 55%), 
+                              radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.06), transparent 55%);
+        }
+
+        /* --- Advanced Hero Section --- */
+        .hero-premium {
+            position: relative;
+            min-height: 400px;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            padding: 60px 0;
+        }
+
+        .hero-premium::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("https://www.transparenttextures.com/patterns/carbon-fibre.png");
+            opacity: 0.1;
+        }
+
+        .search-container-advanced {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-stroke);
+            border-radius: 24px;
+            padding: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .search-input-group {
+            background: white;
+            border-radius: 16px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            transition: var(--transition-smooth);
+            box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.3);
+        }
+
+        .search-input-group:focus-within {
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.6), 0 18px 45px -18px rgba(15, 23, 42, 0.8);
+            transform: translateY(-1px);
+        }
+
+        /* --- Property Cards matching React component style --- */
+        .auction-card {
+            border: none;
+            border-radius: 24px;
+            background: #ffffff;
+            transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auction-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .img-container {
+            position: relative;
+            height: 220px;
+            margin: 8px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+
+        .img-container img {
+            transition: transform 0.7s cubic-bezier(0.165, 0.84, 0.44, 1);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .auction-card:hover .img-container img {
+            transform: scale(1.1);
+        }
+
+        /* Status badge styling - Updated: Future = Live, Past = Closed */
+        .status-pill {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            backdrop-filter: blur(6px);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .status-live { 
+            background: rgba(34, 197, 94, 0.95); 
+            color: white;
+            box-shadow: 0 4px 10px rgba(34, 197, 94, 0.3);
+        }
+
+        .status-closed { 
+            background: rgba(100, 116, 139, 0.95); 
+            color: white;
+            box-shadow: 0 4px 10px rgba(100, 116, 139, 0.3);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: white;
+            border-radius: 50%;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+        }
+
+        /* Bank badge styling */
+        .bank-badge {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #0f172a;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bank-badge i {
+            color: #2563eb;
+            font-size: 0.9rem;
+        }
+
+        /* No image placeholder */
+        .no-image-placeholder {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+        }
+
+        .no-image-placeholder i {
+            font-size: 3rem;
+            color: #94a3b8;
+        }
+
+        .no-image-placeholder p {
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        /* Card body styling */
+        .card-body-custom {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Title and price row */
+        .title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .property-title {
+            font-weight: 800;
+            color: #0f172a;
+            font-size: 1rem;
+            line-height: 1.4;
+            flex: 1;
+            padding-right: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .price-badge {
+            color: #2563eb;
+            font-weight: 700;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        /* Location text */
+        .location-text {
+            color: #64748b;
+            font-size: 0.75rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .location-text i {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Metrics grid matching React component */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid #f1f5f9;
+            margin-bottom: 16px;
+        }
+
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .metric-label {
+            font-size: 0.65rem;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .metric-value {
+            font-size: 0.9rem;
+            color: #0f172a;
+            font-weight: 700;
+            font-family: 'Plus Jakarta Sans', monospace;
+        }
+
+        /* Time remaining row - Three stage display */
+        .time-remaining {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.8rem;
+        }
+
+        .time-remaining-start {
+            color: #059669;
+            font-weight: 700;
+        }
+
+        .time-remaining-end {
+            color: #ea580c;
+            font-weight: 700;
+        }
+
+        .time-remaining-ended {
+            color: #64748b;
+            font-weight: 600;
+            font-style: italic;
+        }
+
+        .time-remaining span:first-child {
+            color: #64748b;
+        }
+
+        /* Button styling - Blue by default (UPDATED) */
+        .btn-details {
+            width: 100%;
+            background: #2563eb;  /* Changed from #0f172a to blue */
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            margin-top: auto;
+        }
+
+        .btn-details:hover {
+            background: #1d4ed8;  /* Darker blue on hover */
+            color: white;
+            box-shadow: 0 10px 20px -8px rgba(37, 99, 235, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-details i {
+            transition: transform 0.3s ease;
+        }
+
+        .btn-details:hover i {
+            transform: translateX(4px);
+        }
+
+        /* Sidebar Filters */
+        .sidebar-sticky {
+            position: sticky;
+            top: 100px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            font-size: 0.85rem;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .filter-header h6 {
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #475569;
+            margin: 0;
+        }
+
+        .filter-clear {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-decoration: none;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .filter-clear:hover {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        .filter-section {
+            margin-bottom: 16px;
+        }
+
+        .filter-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-check {
+            margin-bottom: 6px;
+            padding-left: 24px;
+        }
+
+        .form-check-input {
+            width: 14px;
+            height: 14px;
+            margin-left: -24px;
+            margin-top: 0.15rem;
+        }
+
+        .form-check-label {
+            font-size: 0.8rem;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .form-range {
+            height: 4px;
+            margin: 8px 0;
+        }
+
+        .price-range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .filter-btn {
+            font-size: 0.8rem;
+            padding: 8px;
+            font-weight: 600;
+            border-radius: 10px;
+            margin-top: 8px;
+            box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.4);
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Layout adjustments */
+        .col-xl-4 {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .row.g-4 {
+            margin-left: -12px;
+            margin-right: -12px;
+        }
+
+        .col-lg-2 {
+            padding-right: 8px;
+            max-width: 220px;
+        }
+
+        .col-lg-10 {
+            padding-left: 20px;
+        }
+
+        /* Pagination */
+        .pagination-container {
+            margin-top: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .pagination {
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .page-item .page-link {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            color: #475569;
+            background: white;
+            transition: var(--transition-smooth);
+        }
+
+        .page-item.active .page-link {
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
+            color: white;
+        }
+
+        .page-item:not(.active) .page-link:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .page-item.disabled .page-link {
+            color: #94a3b8;
+            background: #f1f5f9;
+        }
+
+        .pagination-info {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-premium {
+                padding: 40px 0;
+                min-height: 350px;
+            }
+            .img-container { height: 200px; }
+            .col-lg-2, .col-lg-10 {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .img-container { height: 180px; }
+            .sidebar-sticky { padding: 12px; border-radius: 12px; }
+            .col-xl-4 {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+            .pagination {
+                flex-wrap: wrap;
+            }
+            .page-item .page-link {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .col-lg-2 {
+                max-width: 200px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<section class="hero-premium">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 text-white mb-5 mb-lg-0">
+                <h1 class="display-5 fw-800 mb-3">Bank <br><span class="text-info">Auctions</span></h1>
+                <p class="lead opacity-75 mb-4">Access exclusive bank-foreclosed properties and residential distress assets with real-time bidding data.</p>
+                <div class="d-flex gap-4">
+                    <div>
+                        <h4 class="mb-0 fw-bold">1.2k+</h4>
+                        <small class="opacity-50">Active Listings</small>
+                    </div>
+                    <div class="vr opacity-25"></div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">₹450Cr+</h4>
+                        <small class="opacity-50">Total Asset Value</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="search-container-advanced">
+                    <form action="{% url 'search_property' %}" method="get">
+                        <div class="search-input-group mb-2">
+                            <i class="bi bi-search text-muted me-3"></i>
+                            <input type="text" name="query" class="form-control border-0 shadow-none p-0" placeholder="City, Asset ID or Bank Name..." value="{{ request.GET.query|default:'' }}">
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-8">
+                                <div class="search-input-group h-100">
+                                    <i class="bi bi-geo-alt text-muted me-2"></i>
+                                    <select name="region" class="form-select border-0 shadow-none p-0 small">
+                                        <option value="">All Regions</option>
+                                        <option value="Mumbai" {% if request.GET.region == "Mumbai" %}selected{% endif %}>Hyderabad</option>
+                                        <option value="Delhi" {% if request.GET.region == "Delhi" %}selected{% endif %}>Vijayawada</option>
+                                        <option value="Bangalore" {% if request.GET.region == "Bangalore" %}selected{% endif %}>Bangalore</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <button type="submit" class="btn btn-primary w-100 rounded-3 py-2 fw-bold">Search</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container-fluid marketplace-container py-5">
+    <div class="row marketplace-row g-4">
+
+        <!-- SIDEBAR -->
+        <aside class="col-lg-2 d-none d-lg-block marketplace-sidebar">
+            <div class="sidebar-sticky">
+                <div class="filter-header">
+                    <h6>FILTER CRITERIA</h6>
+                    <a href="." class="filter-clear">Clear</a>
+                </div>
+                
+                <form action="." method="get">
+                    <div class="filter-section">
+                        <label class="filter-label">Classification</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="type" value="residential" id="res" {% if "residential" in request.GET.type %}checked{% endif %}>
+                            <label class="form-check-label" for="res">Residential</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="type" value="commercial" id="comm" {% if "commercial" in request.GET.type %}checked{% endif %}>
+                            <label class="form-check-label" for="comm">Commercial</label>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <label class="filter-label" for="price-range">Price Range (₹ Cr)</label>
+                        <input id="price-range" type="range" class="form-range" min="0" max="100" step="5" value="{{ request.GET.price|default:50 }}" name="price">
+                        <div class="price-range-labels">
+                            <span>0</span>
+                            <span id="range-val">{{ request.GET.price|default:50 }}</span>
+                            <span>100+</span>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <label class="filter-label">Auction Status</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="status" value="live" id="live" checked>
+                            <label class="form-check-label" for="live">Live</label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 filter-btn mb-2">
+                        <i class="bi bi-funnel me-2"></i> Apply Filters
+                    </button>
+                    <a href="{% url 'advanced_search' %}" class="btn btn-dark w-100 filter-btn">
+                        <i class="bi bi-sliders me-2"></i> Advanced Search
+                    </a>
+                </form>
+            </div>
+        </aside>
+
+        <main class="col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+                <div>
+                    <h4 class="fw-800 mb-0">Marketplace Overview</h4>
+                    {% if properties %}
+                    <p class="text-muted small">
+                        Showing {{ properties.start_index }} - {{ properties.end_index }} of {{ properties.paginator.count }} properties 
+                        (Page {{ properties.number }} of {{ properties.paginator.num_pages }})
+                    </p>
+                    {% else %}
+                    <p class="text-muted small">No properties found</p>
+                    {% endif %}
+                </div>
+                <div class="btn-group shadow-sm rounded-3">
+                    <button class="btn btn-white border btn-sm active"><i class="bi bi-grid-fill"></i></button>
+                    <button class="btn btn-white border btn-sm"><i class="bi bi-list-ul"></i></button>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% for property in properties %}
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="auction-card">
+                        <div class="img-container">
+                            <!-- Status Badge - Fixed: Future = Live, Past = Closed -->
+                            {% now "Y-m-d H:i:s" as current_datetime %}
+                            {% with auction_end=property.Auction_end_date|date:"Y-m-d H:i:s" %}
+                                {% if auction_end < current_datetime %}
+                                <div class="status-pill status-closed">
+                                    Closed
+                                </div>
+                                {% else %}
+                                <div class="status-pill status-live">
+                                    <span class="pulse-dot"></span>
+                                    Live Auction
+                                </div>
+                                {% endif %}
+                            {% endwith %}
+                            
+                            <!-- Property Image with fallback -->
+                            {% if property.thumbnail and property.thumbnail.url %}
+                                <img src="{{ property.thumbnail.url }}" alt="{{ property.Title|default:'Property' }}">
+                            {% else %}
+                                <div class="no-image-placeholder d-flex align-items-center justify-content-center">
+                                    <div class="text-center">
+                                        {% with category=property.Property_Title.Property_Title|lower %}
+                                            {% if 'residential' in category or 'flat' in category or 'house' in category or 'apartment' in category %}
+                                                <i class="bi bi-house-door display-4"></i>
+                                            {% elif 'commercial' in category or 'shop' in category or 'office' in category or 'retail' in category %}
+                                                <i class="bi bi-shop display-4"></i>
+                                            {% elif 'land' in category or 'plot' in category or 'agricultural' in category %}
+                                                <i class="bi bi-tree display-4"></i>
+                                            {% else %}
+                                                <i class="bi bi-building display-4"></i>
+                                            {% endif %}
+                                        {% endwith %}
+                                        <p class="small">{{ property.Property_Title.Property_Title|default:"Property" }}</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Bank Badge -->
+                            <div class="position-absolute bottom-0 start-0 m-3">
+                                <span class="bank-badge">
+                                    <i class="bi bi-bank"></i>
+                                    {{ property.Bank.Name|default:"SBI"|upper }}
+                                </span>
+                            </div>
+
+                            <!-- Auction ID Badge -->
+                            {% if property.Auction_id %}
+                            <div class="position-absolute top-0 end-0 m-3">
+                                <span class="badge bg-dark bg-opacity-50 text-white rounded-pill small">
+                                    ID: {{ property.Auction_id }}
+                                </span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card-body-custom">
+                            <div class="title-row">
+                                <h6 class="property-title" title="{{ property.Title }}">
+                                    {{ property.Title|truncatechars:40 }}
+                                </h6>
+                                <span class="price-badge">{{ property.Reserve_price|indian_currency }}</span>
+                            </div>
+                            
+                            <p class="location-text">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                {{ property.City|default:"Mumbai" }}, {{ property.State|default:"India" }}
+                            </p>
+
+                            <!-- Metrics Grid -->
+                            <div class="metric-grid">
+                                <div class="metric-item">
+                                    <span class="metric-label">Reserve Price</span>
+                                    <span class="metric-value">{{ property.Reserve_price|indian_currency }}</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">EMD (10%)</span>
+                                    <span class="metric-value">{{ property.EMD_amount|indian_currency }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Three-Stage Time Display with Auction Ended -->
+                            {% now "Y-m-d H:i:s" as current_datetime %}
+                            {% with auction_start=property.Auction_start_date|date:"Y-m-d H:i:s" auction_end=property.Auction_end_date|date:"Y-m-d H:i:s" %}
+                                
+                                <!-- Stage 1: Before Auction Start - Show time until start in green -->
+                                {% if auction_start > current_datetime %}
+                                <div class="time-remaining">
+                                    <span>Auction Starts</span>
+                                    <span class="time-remaining-start">{{ property.Auction_start_date|timeuntil }}</span>
+                                </div>
+                                
+                                <!-- Stage 2: During Auction - Show time until end in orange -->
+                                {% elif auction_start <= current_datetime and auction_end >= current_datetime %}
+                                <div class="time-remaining">
+                                    <span>Auction Ends</span>
+                                    <span class="time-remaining-end">{{ property.Auction_end_date|timeuntil }}</span>
+                                </div>
+                                
+                                <!-- Stage 3: After Auction End - Show "Auction Ended" -->
+                                {% elif auction_end < current_datetime %}
+                                <div class="time-remaining">
+                                    <span>Auction Status</span>
+                                    <span class="time-remaining-ended">Auction End</span>
+                                </div>
+                                {% endif %}
+                                
+                            {% endwith %}
+
+                            <!-- View Details Button - Now Blue by default -->
+                            <a href="{{ property.get_absolute_url }}" class="btn-details">
+                                View Details
+                                <i class="bi bi-arrow-right-short"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-search-heart display-4 text-muted"></i>
+                    <h5 class="mt-3 fw-bold">No Assets Found</h5>
+                    <p class="text-muted">Try adjusting your search criteria</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- PAGINATION -->
+            {% if properties.paginator.num_pages > 1 %}
+            <div class="pagination-container">
+                <nav aria-label="Properties pagination">
+                    <ul class="pagination">
+                        {% if properties.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="First">
+                                    <i class="bi bi-chevron-double-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ properties.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Previous">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                                    <i class="bi bi-chevron-double-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for i in properties.paginator.page_range %}
+                            {% if properties.number == i %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ i }}</span>
+                                </li>
+                            {% elif i > properties.number|add:'-3' and i < properties.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ i }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if properties.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ properties.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Next">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ properties.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Last">
+                                    <i class="bi bi-chevron-double-right"></i>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                                    <i class="bi bi-chevron-double-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                    
+                    <div class="pagination-info text-center mt-2">
+                        Page {{ properties.number }} of {{ properties.paginator.num_pages }} - 
+                        Showing {{ properties.start_index }} to {{ properties.end_index }} of {{ properties.paginator.count }} properties
+                    </div>
+                </nav>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Price range display
+        const priceRange = document.querySelector('input[name="price"]');
+        const rangeVal = document.getElementById('range-val');
+        if (priceRange && rangeVal) {
+            priceRange.addEventListener('input', (e) => {
+                rangeVal.textContent = e.target.value;
+            });
+        }
+
+        // #region agent log
+        try {
+            fetch('http://127.0.0.1:7881/ingest/842e78df-c4e5-4f45-af5b-d03609540621', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Debug-Session-Id': '9f1cbb'
+                },
+                body: JSON.stringify({
+                    sessionId: '9f1cbb',
+                    runId: 'home_initial',
+                    hypothesisId: 'H4',
+                    location: 'templates/properties/home.html:872',
+                    message: 'Home template loaded',
+                    data: {
+                        hasPropertiesBlock: !!document.querySelector('.auction-card'),
+                        filterPriceValue: priceRange ? priceRange.value : null
+                    },
+                    timestamp: Date.now()
+                })
+            }).catch(() => {});
+        } catch (e) {
+            // swallow
+        }
+        // #endregion
+    });
+</script>
+{% endblock %}

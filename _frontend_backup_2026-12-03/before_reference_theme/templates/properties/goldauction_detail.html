@@ -1,0 +1,32 @@
+{% extends 'properties/base.html' %}
+{% block title %}Gold auction {{ auction.appl_apac }}{% endblock %}
+{% block content %}
+<header class="hero hero-compact"><div class="hero-grid"></div><div class="container">
+    <nav class="small mb-3 no-print" aria-label="Breadcrumb"><a class="text-white-50" href="{% url 'home_gold_auction' %}"><i class="bi bi-arrow-left me-1"></i>All gold auctions</a></nav>
+    <span class="eyebrow"><i class="bi bi-coin"></i> Gold auction</span>
+    <h1 class="mb-1">{{ auction.item }}</h1>
+    <p class="mb-0 opacity-75">{{ auction.branch_name }}, {{ auction.sub_location }}, {{ auction.state }}</p>
+</div></header>
+<div class="container">
+    <div class="panel stat-strip lift-up">
+        <div><div class="stat-num">{{ auction.gross_wgt|floatformat:2 }}</div><div class="stat-cap">Gross weight</div></div>
+        <div><div class="stat-num">{{ auction.auction_date|date:"d M" }}</div><div class="stat-cap">Auction {{ auction.auction_date|date:"Y" }}</div></div>
+        <div><div class="stat-num">{{ auction.appl_apac }}</div><div class="stat-cap">Application ID</div></div>
+        <div><div class="stat-num">{{ auction.state }}</div><div class="stat-cap">State</div></div>
+    </div>
+    <div class="panel mt-4">
+        <dl class="mb-0">
+            <div class="spec border-0"><dt>Party name</dt><dd>{{ auction.party_name|default:"Not available" }}</dd></div>
+            <div class="spec"><dt>Item</dt><dd>{{ auction.item }}</dd></div>
+            <div class="spec"><dt>Branch</dt><dd>{{ auction.branch_name }}</dd></div>
+            <div class="spec"><dt>Sub location</dt><dd>{{ auction.sub_location }}</dd></div>
+            <div class="spec"><dt>Auction date</dt><dd>{{ auction.auction_date|date:"l, d M Y" }}</dd></div>
+        </dl>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3 no-print">
+        <a class="btn btn-brand" href="{% url 'download_auction_pdf' auction.id %}"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+        <button type="button" class="btn btn-ghost" data-share><i class="bi bi-share me-1"></i>Share</button>
+        <a class="btn btn-ghost" href="{% url 'contact' %}?ref={{ auction.appl_apac|urlencode }}">Ask about this lot</a>
+    </div>
+</div>
+{% endblock %}

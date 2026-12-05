@@ -1,0 +1,15 @@
+{% extends 'properties/base.html' %}
+{% load widget_tweaks %}
+{% block title %}{% if form.instance.pk %}Update property{% else %}Add property{% endif %}{% endblock %}
+{% block content %}
+<div class="container section" style="max-width: 760px;">
+    <h1 class="h3 mb-3">{% if form.instance.pk %}Update property{% else %}Add property{% endif %}</h1>
+    <form method="post" enctype="multipart/form-data" class="panel panel-pad" data-once>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field|add_class:"form-control" }}{{ field.errors }}</div>{% endfor %}
+        <button type="submit" class="btn btn-brand px-4">{% if form.instance.pk %}Update{% else %}Add{% endif %}</button>
+        <a class="btn btn-ghost" href="{% url 'home' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,514 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ property.Property_Title }} | Official Auction Asset #{{ property.id }}{% endblock %}
+
+{% load custom_filters %}
+
+{% block extra_css %}
+<style>
+    /* Design System - Enterprise Standard */
+    :root {
+        --primary-dark: #0F172A;
+        --primary-blue: #1E40AF;
+        --primary-light: #3B82F6;
+        --accent-gold: #D97706;
+        --success: #059669;
+        --background: #F8FAFC;
+        --surface: #FFFFFF;
+        --border: #E2E8F0;
+        --text-primary: #1E293B;
+        --text-secondary: #64748B;
+        
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --radius-sm: 8px;
+        
+        --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        background-color: var(--background);
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hero Section */
+    .property-hero {
+        background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
+        padding: 4rem 0;
+        position: relative;
+        color: white;
+        margin-bottom: 2rem;
+    }
+
+    .property-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.05;
+        background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2v-4h4v-2h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2v-4h4v-2H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .badge-institutional {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(8px);
+        padding: 6px 16px;
+        border-radius: 100px;
+        font-size: 0.85rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .glass-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+    }
+
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.25rem;
+        margin-top: -2.5rem;
+        position: relative;
+        z-index: 10;
+    }
+
+    .stat-card {
+        padding: 1.5rem;
+        border-bottom: 4px solid transparent;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-bottom-color: var(--primary-light);
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin: 0.25rem 0;
+    }
+
+    /* --- ENHANCED ZOOM MODAL CSS --- */
+    .modal-content {
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+    }
+
+    .modal-img-container {
+        background: #111;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 70vh;
+        overflow: hidden; /* Important for zoom */
+        position: relative;
+        cursor: grab;
+    }
+
+    .modal-img-container:active {
+        cursor: grabbing;
+    }
+
+    #zoomable-image {
+        transition: transform 0.2s ease-out;
+        transform-origin: center;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        user-drag: none;
+        -webkit-user-drag: none;
+    }
+
+    .zoom-controls {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 8px 16px;
+        border-radius: 50px;
+        z-index: 1050;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .zoom-btn {
+        background: white;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-dark);
+        transition: var(--transition);
+    }
+
+    .zoom-btn:hover {
+        background: var(--primary-light);
+        color: white;
+    }
+
+    /* Timeline Styling */
+    .timeline-container {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+    .timeline-container::before {
+        content: '';
+        position: absolute;
+        left: 0.75rem;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--border);
+    }
+
+    .timeline-point {
+        position: relative;
+        padding-bottom: 2rem;
+    }
+
+    .timeline-point::after {
+        content: '';
+        position: absolute;
+        left: -1.55rem;
+        top: 0.25rem;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--primary-light);
+        border: 3px solid white;
+        box-shadow: 0 0 0 3px var(--border);
+    }
+
+    @media print {
+        .no-print { display: none !important; }
+        .property-hero { background: white !important; color: black !important; padding: 0; }
+        .stat-grid { margin-top: 0; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="property-hero">
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="badge-institutional mb-3">
+            <i class="bi bi-shield-check"></i> Verified Bank Auction Asset
+        </div>
+        <h1 class="display-5 fw-bold mb-2">{{ property.Property_Title }}</h1>
+        <div class="d-flex flex-wrap gap-4 opacity-75">
+            <span><i class="bi bi-geo-alt me-2"></i>📍{{ property.Location }}, {{ property.City }}</span>
+            <span><i class="bi bi-bank me-2"></i>🏦 {{ property.Bank }}</span>
+        </div>
+    </div>
+</header>
+
+<div class="container mb-5">
+    <div class="stat-grid mb-5">
+        <div class="glass-card stat-card">
+            <div class="stat-label">Reserve Price</div>
+            <div class="stat-value text-primary">{{ property.Reserve_price|indian_currency }}</div>
+            <small class="text-muted">Exclusive of taxes</small>
+        </div>
+        <div class="glass-card stat-card">
+            <div class="stat-label">EMD Amount</div>
+            <div class="stat-value text-success">{{ property.EMD_amount|indian_currency }}</div>
+            <small class="text-muted">Due by {{ property.EMD_submission_date|date:"d M" }}</small>
+        </div>
+        <div class="glass-card stat-card">
+            <div class="stat-label">Min. Increment</div>
+            <div class="stat-value">{{ property.Bid_increment|indian_currency }}</div>
+            <small class="text-muted">Per subsequent bid</small>
+        </div>
+    </div>
+
+    <div id="status-container" class="mb-4"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="glass-card mb-4">
+                <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                    <h3 class="h5 mb-0 fw-bold">Technical Specifications</h3>
+                    <button class="btn btn-sm btn-outline-secondary no-print" onclick="window.print()">
+                        <i class="bi bi-printer me-2"></i>Print Dossier
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table details-table mb-0">
+                        <tbody>
+                            <tr><th class="bg-light ps-4">Authorized Institution</th><td>{{ property.Bank }}</td></tr>
+                            <tr><th class="bg-light ps-4">Asset Category</th><td>{{ property.Property_Title }}</td></tr>
+                            <tr><th class="bg-light ps-4">Legal Possession</th>
+                                <td>
+                                    <span class="badge {% if 'Physical' in property.possession %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                        {{ property.possession|default:"To be declared" }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr><th class="bg-light ps-4">Total Outstanding</th><td>{{ property.Amount|indian_currency }}</td></tr>
+                            <tr><th class="bg-light ps-4">Auction Window</th>
+                                <td>{{ property.Auction_start_date|date:"d M Y, H:i" }} - {{ property.Auction_end_date|date:"d M Y, H:i" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="p-4 bg-light border-top no-print">
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{% url 'download_property_pdf' property.id %}" class="btn btn-primary px-4">
+                            <i class="bi bi-file-earmark-arrow-down me-2"></i>Download Tender PDF
+                        </a>
+
+                        {% if property.Image %}
+                        <button class="btn btn-outline-dark px-4" data-bs-toggle="modal" data-bs-target="#imageModal">
+                            <i class="bi bi-zoom-in me-2"></i>View Notification
+                        </button>
+                        {% endif %}
+
+                        {% if user.is_authenticated %}
+                            <button class="btn btn-success px-4" onclick="handleBidClick()">
+                                <i class="bi bi-hammer me-2"></i>Participate in Auction
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-4">
+                <h3 class="h5 fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Detailed Description</h3>
+                <div class="text-secondary lh-lg">
+                    {{ property.Description|linebreaks }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="glass-card p-4 mb-4">
+                <h3 class="h5 fw-bold mb-4">Auction Roadmap</h3>
+                <div class="timeline-container">
+                    <div class="timeline-point">
+                        <div class="fw-bold">EMD Submission Deadline</div>
+                        <div class="small text-muted">{{ property.EMD_submission_date|date:"D, d M Y, H:i A" }}</div>
+                    </div>
+                    <div class="timeline-point">
+                        <div class="fw-bold">Auction Commencement</div>
+                        <div class="small text-muted">{{ property.Auction_start_date|date:"D, d M Y, H:i A" }}</div>
+                    </div>
+                    <div class="timeline-point" style="padding-bottom: 0;">
+                        <div class="fw-bold">Final Bidding Window</div>
+                        <div class="small text-muted">{{ property.Auction_end_date|date:"D, d M Y, H:i A" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-secondary border-0 shadow-sm small">
+                <div class="d-flex gap-2">
+                    <i class="bi bi-shield-lock-fill text-primary"></i>
+                    <div>
+                        <strong>Standard Disclaimer</strong><br>
+                        This asset is sold on an "As Is Where Is" and "Whatever There Is" basis.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="imageModalLabel">Asset Evidence - #{{ property.id }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 position-relative">
+                <div class="modal-img-container" id="zoom-container">
+                    {% if property.Image %}
+                        <img src="{{ property.Image.url }}" id="zoomable-image" alt="Property Image">
+                    {% else %}
+                        <div class="text-white p-5 text-center">
+                            <i class="bi bi-image-fill display-4 opacity-50"></i>
+                            <p class="mt-2">No image available for this property.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /* --- ZOOM LOGIC --- */
+    let scale = 1;
+    let pointX = 0;
+    let pointY = 0;
+    let startX = 0;
+    let startY = 0;
+    let isDragging = false;
+
+    const zoomImage = document.getElementById('zoomable-image');
+    const zoomContainer = document.getElementById('zoom-container');
+
+    function updateTransform() {
+        if (!zoomImage) return;
+        zoomImage.style.transform = `translate(${pointX}px, ${pointY}px) scale(${scale})`;
+    }
+
+    function changeZoom(amount) {
+        scale = Math.min(Math.max(1, scale + amount), 5); // Limit zoom between 1x and 5x
+        if (scale === 1) { pointX = 0; pointY = 0; } // Reset position if zoomed out
+        updateTransform();
+    }
+
+    function resetZoom() {
+        scale = 1;
+        pointX = 0;
+        pointY = 0;
+        updateTransform();
+    }
+
+    /* Panning Logic */
+    if (zoomContainer) {
+        zoomContainer.onmousedown = function(e) {
+            if (scale === 1) return;
+            e.preventDefault();
+            isDragging = true;
+            startX = e.clientX - pointX;
+            startY = e.clientY - pointY;
+        };
+
+        window.onmousemove = function(e) {
+            if (!isDragging) return;
+            pointX = e.clientX - startX;
+            pointY = e.clientY - startY;
+            updateTransform();
+        };
+
+        window.onmouseup = function() {
+            isDragging = false;
+        };
+
+        // Wheel Zoom Support
+        zoomContainer.onwheel = function(e) {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.2 : 0.2;
+            changeZoom(delta);
+        }
+    }
+
+    // Reset zoom when modal opens
+    const imageModal = document.getElementById('imageModal');
+    if (imageModal) {
+        imageModal.addEventListener('shown.bs.modal', resetZoom);
+    }
+
+    /* --- AUCTION LOGIC --- */
+    const AuctionManager = (() => {
+        const startDate = new Date('{{ property.Auction_start_date|date:"c" }}');
+        const endDate = new Date('{{ property.Auction_end_date|date:"c" }}');
+        const container = document.getElementById('status-container');
+
+        const updateUI = () => {
+            const now = new Date();
+            let state = '';
+            let targetDate = null;
+            let themeClass = '';
+            let message = '';
+
+            if (now < startDate) {
+                state = 'UPCOMING';
+                targetDate = startDate;
+                themeClass = 'alert-warning';
+                message = 'Auction starts in:';
+            } else if (now >= startDate && now <= endDate) {
+                state = 'LIVE';
+                targetDate = endDate;
+                themeClass = 'alert-danger shadow-sm border-0';
+                message = 'LIVE NOW! Auction ends in:';
+            } else {
+                state = 'CLOSED';
+                if(container) {
+                    container.innerHTML = `
+                        <div class="alert alert-secondary d-flex align-items-center justify-content-between p-3">
+                            <span><i class="bi bi-calendar-x me-2"></i> This auction has concluded.</span>
+                            <span class="badge bg-dark">FINISHED</span>
+                        </div>`;
+                }
+                return;
+            }
+
+            const diff = targetDate - now;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / 1000 / 60) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            if(container) {
+                container.innerHTML = `
+                    <div class="alert ${themeClass} d-flex align-items-center justify-content-between p-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="spinner-grow spinner-grow-sm ${state === 'LIVE' ? 'text-danger' : 'text-warning'}" role="status"></div>
+                            <strong>${message}</strong>
+                        </div>
+                        <div class="font-monospace h5 mb-0">
+                            ${days}d : ${hours.toString().padStart(2, '0')}h : ${mins.toString().padStart(2, '0')}m : ${secs.toString().padStart(2, '0')}s
+                        </div>
+                    </div>`;
+            }
+        };
+
+        return {
+            init: () => {
+                updateUI();
+                setInterval(updateUI, 1000);
+            }
+        };
+    })();
+
+    /* --- FIXED BID CLICK HANDLER --- */
+    function handleBidClick() {
+        Swal.fire({
+            title: 'Registration Required',
+            text: 'To place a bid, ensure your EMD is processed and your KYC is verified. Click OK to contact our registration desk.',
+            icon: 'info',
+            showCancelButton: true,
+            confirmButtonText: 'OK, Contact Us',
+            confirmButtonColor: '#1E40AF',
+            cancelButtonColor: '#64748B'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Redirects user to the contact page
+                window.location.href = "{% url 'contact' %}";
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', AuctionManager.init);
+
+{% endblock %}
