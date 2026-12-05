@@ -1,0 +1,16 @@
+{% extends 'properties/_auth.html' %}
+{% block title %}Log in | Bank Auctions{% endblock %}
+{% block auth %}
+<h1 class="h3">Welcome back</h1>
+<p class="text-muted">Log in to see full property details.</p>
+{% if error %}<div class="alert alert-danger small" role="alert">{{ error }}</div>{% endif %}
+<form method="post" data-once>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% firstof request.POST.next request.GET.next %}">
+    <div class="mb-3"><label class="form-label" for="username">Username</label><input type="text" class="form-control" id="username" name="username" value="{{ request.POST.username }}" autocomplete="username" required autofocus></div>
+    <div class="mb-2"><label class="form-label" for="password">Password</label><input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required></div>
+    <div class="text-end mb-3"><a class="small" href="{% url 'forgot_password' %}">Forgot password?</a></div>
+    <button type="submit" class="btn btn-brand w-100 py-2">Log in</button>
+</form>
+<p class="small text-muted text-center mt-3 mb-0">New here? <a href="{% url 'signup' %}">Create a free account</a></p>
+{% endblock %}

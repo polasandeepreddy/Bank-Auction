@@ -1,0 +1,46 @@
+{% load custom_filters %}
+{% with status=property.status %}
+<article class="lot reveal">
+    <div class="lot-media">
+        <div class="lot-fallback"><i class="bi bi-building"></i></div>
+        {% if property.card_image %}<img src="{{ property.card_image }}" alt="{{ property.Title }}" loading="lazy">{% endif %}
+        <div class="ribbons">
+            <span class="ribbon {{ status }}">{% if status == 'live' %}Live Auction{% elif status == 'upcoming' %}Upcoming Auction{% else %}Auction Closed{% endif %}</span>
+            {% if property.Loan_available %}<span class="ribbon loan">Loan Available</span>{% endif %}
+        </div>
+    </div>
+    <div class="lot-body">
+        <div class="lot-head">
+            <div class="min-w-0">
+                <h3 class="lot-title"><a href="{{ property.get_absolute_url }}">{{ property.Title }}</a></h3>
+                <div class="listing-id">Property ID: {{ property.Auction_id }}</div>
+            </div>
+            <div class="card-tools">
+                <button type="button" class="icon-btn" data-watch="{{ property.pk }}" aria-label="Save to watchlist" title="Save"><i class="bi bi-heart"></i></button>
+                <button type="button" class="icon-btn" data-compare="{{ property.pk }}" aria-label="Add to compare" title="Compare"><i class="bi bi-arrow-left-right"></i></button>
+            </div>
+        </div>
+        <div class="lot-figs">
+            <div><span>Auction date</span><strong>{{ property.Auction_start_date|date:"d M Y" }}</strong></div>
+            <div><span>EMD</span><strong>{{ property.EMD_amount|indian_currency }}</strong></div>
+        </div>
+        <div class="lot-time" data-countdown data-start="{{ property.Auction_start_date|date:'c' }}" data-end="{{ property.Auction_end_date|date:'c' }}">
+            <span data-countdown-text></span>
+            <div class="bar"><i></i></div>
+        </div>
+        <div class="lot-price">{{ property.Reserve_price|indian_currency }}</div>
+        <div class="lot-buttons">
+            <a class="btn btn-outline-accent" href="{{ property.get_absolute_url }}">View Details</a>
+            {% if status == 'closed' %}
+            <a class="btn btn-brand" href="{% url 'contact' %}?ref={{ property.Auction_id|urlencode }}&amp;interested=1">Interested</a>
+            {% else %}
+            <a class="btn btn-brand" href="{{ property.get_absolute_url }}">View Auction</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="lot-foot">
+        <span><i class="bi bi-bank"></i>{{ property.Bank.Name }}</span>
+        <span><i class="bi bi-geo-alt"></i>{{ property.City }}</span>
+    </div>
+</article>
+{% endwith %}

@@ -1,0 +1,16 @@
+# Never put passwords, local databases or backups inside the image.
+.env
+.env.*
+.git
+.vs
+.idea
+.venv
+venv
+**/__pycache__
+_frontend_backup_*
+*.sqlite3
+*.log
+*.dump
+media
+dhanu.html
+test.html

@@ -1,0 +1,664 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Institutional Auction Intelligence | Premium Portal{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --brand-primary: #0f172a;
+            --brand-accent: #2563eb;
+            --surface-ground: #f8fafc;
+            --glass-stroke: rgba(255, 255, 255, 0.18);
+            --transition-smooth: all 0.3s ease;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--surface-ground);
+            color: #334155;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            padding: 0 20px;
+        }
+
+        /* --- Hero Section --- */
+        .hero-premium {
+            position: relative;
+            min-height: 200px;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            display: flex;
+            align-items: center;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+
+        /* --- Main Layout --- */
+        .marketplace-container {
+            padding: 0 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .layout-wrapper {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* --- Page Header --- */
+        .page-header {
+            margin-bottom: 30px;
+            padding: 0;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 8px 0;
+        }
+
+        .page-subtitle {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin: 0;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .filter-header h6 {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+        }
+
+        .filter-clear {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-decoration: none;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .filter-clear:hover {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+        }
+
+        .filter-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .filter-option {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .filter-checkbox {
+            margin-right: 10px;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #cbd5e1;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .filter-checkbox:checked {
+            background-color: #2563eb;
+            border-color: #2563eb;
+        }
+
+        .filter-text {
+            font-size: 0.85rem;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .price-range {
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            margin: 12px 0;
+            -webkit-appearance: none;
+        }
+
+        .price-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #2563eb;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .price-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .apply-btn {
+            width: 100%;
+            background: #0f172a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .apply-btn:hover {
+            background: #2563eb;
+        }
+
+        /* --- Property Cards Grid --- */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 0;
+            padding: 0;
+        }
+
+        @media (max-width: 1024px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .layout-wrapper {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar-card {
+                position: static;
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- Property Card --- */
+        .property-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            height: fit-content;
+        }
+
+        .card-image {
+            position: relative;
+            height: 150px;
+            overflow: hidden;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #10b981;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .bank-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #0f172a;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card-content {
+            padding: 16px;
+        }
+
+        .property-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 6px 0;
+            line-height: 1.3;
+        }
+
+        .property-location {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .property-price {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #2563eb;
+            margin: 0 0 12px 0;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metric-label {
+            font-size: 0.65rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .metric-value {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .progress-section {
+            margin: 12px 0;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .progress-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .countdown {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #dc2626;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2563eb;
+            width: 75%;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-analyze {
+            flex: 1;
+            background: #0f172a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-analyze:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-bookmark {
+            width: 40px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-bookmark:hover {
+            background: #f1f5f9;
+            color: #f59e0b;
+        }
+
+        /* --- View Toggle --- */
+        .view-toggle {
+            display: flex;
+            gap: 2px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 2px;
+            margin-left: auto;
+        }
+
+        .view-btn {
+            background: transparent;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .view-btn.active {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-premium">
+    <div class="container">
+        <div class="text-white">
+            <h1 class="display-5 fw-800 mb-3">Next-Generation Auction Intelligence</h1>
+            <p class="opacity-75">Access exclusive bank-foreclosed properties with real-time bidding data.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Main Marketplace -->
+<div class="marketplace-container">
+    <div class="page-header">
+        <h1 class="page-title">Marketplace Overview</h1>
+        <p class="page-subtitle">Showing {{ properties|length }} institutional assets</p>
+    </div>
+    
+    <div class="layout-wrapper">
+        <!-- Left Sidebar Filters -->
+        <div class="sidebar-card">
+            <div class="filter-header">
+                <h6>FILTER CRITERIA</h6>
+                <a href="." class="filter-clear">Clear</a>
+            </div>
+            
+            <form action="." method="get">
+                <div class="filter-section">
+                    <label class="filter-label">Classification</label>
+                    <div class="filter-option">
+                        <input type="checkbox" class="filter-checkbox" id="residential" name="type" value="residential" {% if "residential" in request.GET.type %}checked{% endif %}>
+                        <label class="filter-text" for="residential">Residential</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" class="filter-checkbox" id="commercial" name="type" value="commercial" {% if "commercial" in request.GET.type %}checked{% endif %}>
+                        <label class="filter-text" for="commercial">Commercial</label>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <label class="filter-label">Price Range (₹ Cr)</label>
+                    <input type="range" class="price-range" min="0" max="100" value="{{ request.GET.price|default:50 }}" name="price">
+                    <div class="price-labels">
+                        <span>0</span>
+                        <span id="range-value">{{ request.GET.price|default:50 }}</span>
+                        <span>100+</span>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <label class="filter-label">Auction Status</label>
+                    <div class="filter-option">
+                        <input type="checkbox" class="filter-checkbox" id="live" name="status" value="live" checked>
+                        <label class="filter-text" for="live">Live</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" class="filter-checkbox" id="upcoming" name="status" value="upcoming">
+                        <label class="filter-text" for="upcoming">Upcoming</label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="apply-btn">Apply Filters</button>
+            </form>
+        </div>
+        
+        <!-- Right Content - Property Cards -->
+        <div>
+            <!-- View Toggle -->
+            <div class="view-toggle mb-3" style="width: fit-content; margin-left: auto;">
+                <button class="view-btn active"><i class="bi bi-grid-fill"></i></button>
+                <button class="view-btn"><i class="bi bi-list-ul"></i></button>
+            </div>
+            
+            <!-- Property Cards Grid -->
+            <div class="cards-grid">
+                {% for property in properties %}
+                <div class="property-card">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=600" alt="Property">
+                        <div class="status-badge">
+                            <span class="live-dot"></span> LIVE AUCTION
+                        </div>
+                        <div class="bank-badge">
+                            {{ property.Bank.Name|default:"SBI"|upper }}
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="property-title">
+                            {{ property.Title|default:"Premium Asset" }}
+                        </h3>
+                        
+                        <div class="property-location">
+                            <i class="bi bi-geo-alt"></i>
+                            {{{ property.City|default:"Mumbai" }}, In
+                        </div>
+                        
+                        <div class="property-price">
+                            ₹{% if forloop.counter0|divisibleby:2 %}5,40,00,000{% else %}43,54,452{% endif %}
+                        </div>
+                        
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-label">RESERVE PRICE</span>
+                                <span class="metric-value">₹{% if forloop.counter0|divisibleby:2 %}5,40,00,000{% else %}43,54,452{% endif %}</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">EMD (10%)</span>
+                                <span class="metric-value">₹{% if forloop.counter0|divisibleby:2 %}54,00,000{% else %}4,35,445{% endif %}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-section">
+                            <div class="progress-header">
+                                <span class="progress-label">PROGRESS</span>
+                                <span class="countdown">Ends in 4d : 12h : 45m</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <a href="{{ property.get_absolute_url|default:'#' }}" class="btn-analyze">
+                                Analyze Asset
+                            </a>
+                            <button class="btn-bookmark">
+                                <i class="bi bi-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                    <i class="bi bi-search display-4 text-muted mb-3"></i>
+                    <h4 class="mb-2">No Assets Found</h4>
+                    <p class="text-muted">Try adjusting your search criteria</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Update price range display
+        const priceRange = document.querySelector('.price-range');
+        const rangeValue = document.getElementById('range-value');
+        
+        if (priceRange && rangeValue) {
+            priceRange.addEventListener('input', function() {
+                rangeValue.textContent = this.value;
+            });
+        }
+        
+        // Bookmark toggle
+        const bookmarkButtons = document.querySelectorAll('.btn-bookmark');
+        bookmarkButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                if (icon.classList.contains('bi-bookmark')) {
+                    icon.classList.remove('bi-bookmark');
+                    icon.classList.add('bi-bookmark-fill', 'text-warning');
+                } else {
+                    icon.classList.remove('bi-bookmark-fill', 'text-warning');
+                    icon.classList.add('bi-bookmark');
+                }
+            });
+        });
+        
+        // View toggle
+        const viewButtons = document.querySelectorAll('.view-btn');
+        viewButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                viewButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Toggle between grid and list view
+                const cardsGrid = document.querySelector('.cards-grid');
+                if (this.querySelector('.bi-list-ul')) {
+                    cardsGrid.style.gridTemplateColumns = '1fr';
+                } else {
+                    cardsGrid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+                }
+            });
+        });
+        
+        // Filter checkboxes
+        const checkboxes = document.querySelectorAll('.filter-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                // Add visual feedback
+                if (this.checked) {
+                    this.style.backgroundColor = '#2563eb';
+                    this.style.borderColor = '#2563eb';
+                } else {
+                    this.style.backgroundColor = '';
+                    this.style.borderColor = '';
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

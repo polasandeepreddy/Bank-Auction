@@ -1,0 +1,14 @@
+{% load custom_filters %}
+{% if properties.paginator.num_pages > 1 %}
+{% page_numbers properties as numbers %}
+<nav class="pager" aria-label="Pages">
+    {% if properties.has_previous %}<a class="pager-link" rel="prev" href="?{% url_replace page=properties.previous_page_number %}{{ anchor }}"><i class="bi bi-chevron-left"></i><span class="pager-word">Previous</span></a>{% endif %}
+    {% for number in numbers %}
+        {% if number == properties.number %}<span class="pager-link active" aria-current="page">{{ number }}</span>
+        {% elif number == properties.paginator.ELLIPSIS %}<span class="pager-gap">{{ number }}</span>
+        {% else %}<a class="pager-link" href="?{% url_replace page=number %}{{ anchor }}" aria-label="Page {{ number }}">{{ number }}</a>{% endif %}
+    {% endfor %}
+    {% if properties.has_next %}<a class="pager-link" rel="next" href="?{% url_replace page=properties.next_page_number %}{{ anchor }}"><span class="pager-word">Next</span><i class="bi bi-chevron-right"></i></a>{% endif %}
+</nav>
+<p class="text-center text-muted small mt-2 mb-0">Showing {{ properties.start_index }} to {{ properties.end_index }} of {{ properties.paginator.count }}</p>
+{% endif %}

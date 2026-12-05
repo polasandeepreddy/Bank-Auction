@@ -1,0 +1,131 @@
+{% extends "admin/index.html" %}
+{% load admin_dashboard custom_filters log %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}
+
+{% block coltype %}colM{% endblock %}
+{% block content_title %}{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+{% admin_dashboard as dash %}
+<div class="dash">
+    <div class="dx-hero">
+        <div>
+            <p class="dx-date">{{ dash.today|date:"l, d F Y" }}</p>
+            <h1>{{ dash.greeting }}, {{ dash.name }}</h1>
+            {% if dash.show_properties %}
+            <p class="dx-sum">{{ dash.live }} live · {{ dash.upcoming }} upcoming · {{ dash.incomplete_total }} listing{{ dash.incomplete_total|pluralize }} with missing details</p>
+            {% endif %}
+        </div>
+        <div class="dx-hero-buttons">
+            {% if dash.add_property %}<a class="dx-btn dash-action" href="{{ dash.add_property }}"><i class="bi bi-plus-lg"></i> Add property</a>{% endif %}
+            <a class="dx-btn ghost" href="{% url 'home' %}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open website</a>
+        </div>
+    </div>
+
+    {% if dash.show_properties %}
+    <div class="dx-stats">
+        {% for stat in dash.stats %}
+        <a class="dx-stat {{ stat.tone }}" href="{{ stat.url }}">
+            <span class="dx-icon"><i class="bi bi-{{ stat.icon }}"></i></span>
+            <span><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span></span>
+        </a>
+        {% endfor %}
+    </div>
+    {% if dash.bar %}
+    <div class="dx-panel dx-status">
+        <div class="dx-bar" aria-hidden="true">{% for part in dash.bar %}<i class="{{ part.tone }}" style="width: {{ part.width|stringformat:'s' }}%"></i>{% endfor %}</div>
+        <div class="dx-legend">{% for part in dash.bar %}<span class="{{ part.tone }}">{{ part.label }} <b>{{ part.value }}</b></span>{% endfor %}</div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <div class="dx-grid">
+        <div class="dx-col">
+            {% if dash.show_properties %}
+            <section class="dx-panel">
+                <header><h2><i class="bi bi-exclamation-triangle"></i> Needs your attention <em>{{ dash.incomplete_total }}</em></h2>{% if dash.incomplete_total %}<a href="{{ dash.incomplete_url }}">See all</a>{% endif %}</header>
+                {% for row in dash.incomplete %}
+                <a class="dx-row" href="{% url 'admin:propertyapp_property_change' row.item.pk %}">
+                    {% if row.item.card_image %}<img src="{{ row.item.card_image }}" alt="">{% else %}<span class="dx-nophoto"><i class="bi bi-image"></i></span>{% endif %}
+                    <span class="dx-main"><b>{{ row.item.Title }}</b><span class="dx-chips">{% for name in row.missing %}<span>No {{ name }}</span>{% endfor %}</span></span>
+                    <span class="dx-go">{% if dash.can_change %}Fix{% else %}View{% endif %} <i class="bi bi-arrow-right"></i></span>
+                </a>
+                {% empty %}
+                <p class="dx-empty"><i class="bi bi-check-circle"></i> Every property has its details filled in.</p>
+                {% endfor %}
+            </section>
+
+            <section class="dx-panel">
+                <header><h2><i class="bi bi-hourglass-split"></i> Open and upcoming auctions</h2></header>
+                {% for item in dash.open_auctions %}
+                <a class="dx-row" href="{% url 'admin:propertyapp_property_change' item.pk %}">
+                    <span class="dx-day"><b>{{ item.Auction_end_date|date:"d" }}</b>{{ item.Auction_end_date|date:"M" }}</span>
+                    <span class="dx-main"><b>{{ item.Title }}</b><small>{{ item.Bank.Name }} · {{ item.City }} · ends {{ item.Auction_end_date|date:"d M Y, H:i" }}</small></span>
+                    {% with status=item.status %}<span class="dx-tag {{ status }}">{{ status|title }}</span>{% endwith %}
+                </a>
+                {% empty %}
+                <p class="dx-empty">No open or upcoming auctions.{% if dash.add_property %} <a href="{{ dash.add_property }}">Add a property</a>{% endif %}</p>
+                {% endfor %}
+            </section>
+
+            <section class="dx-panel">
+                <header><h2><i class="bi bi-clock-history"></i> Recently added</h2><a href="{{ dash.list_url }}">All properties</a></header>
+                {% for item in dash.recent %}
+                <a class="dx-row" href="{% url 'admin:propertyapp_property_change' item.pk %}">
+                    {% if item.card_image %}<img src="{{ item.card_image }}" alt="">{% else %}<span class="dx-nophoto"><i class="bi bi-image"></i></span>{% endif %}
+                    <span class="dx-main"><b>{{ item.Title }}</b><small>ID {{ item.Auction_id }} · {{ item.City }}</small></span>
+                    <span class="dx-price">{{ item.Reserve_price|indian_currency }}</span>
+                    {% with status=item.status %}<span class="dx-tag {{ status }}">{{ status|title }}</span>{% endwith %}
+                </a>
+                {% empty %}
+                <p class="dx-empty">No properties yet.</p>
+                {% endfor %}
+            </section>
+            {% endif %}
+        </div>
+
+        <div class="dx-col">
+            {% if dash.actions %}
+            <section class="dx-panel">
+                <header><h2>What do you want to do?</h2></header>
+                <div class="dx-tiles">
+                    {% for item in dash.actions %}<a class="dx-tile dash-action" href="{{ item.url }}"><i class="bi bi-{{ item.icon }}"></i>{{ item.label }}</a>{% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if dash.manage %}
+            <section class="dx-panel">
+                <header><h2>Manage</h2></header>
+                {% for item in dash.manage %}
+                <a class="dx-row slim" href="{{ item.url }}"><i class="bi bi-{{ item.icon }}"></i><span class="dx-main">{{ item.label }}</span><span class="dx-count">{{ item.value }}</span></a>
+                {% endfor %}
+            </section>
+            {% endif %}
+
+            <section class="dx-panel">
+                <header><h2>Your recent activity</h2></header>
+                {% get_admin_log 6 as admin_log for_user user %}
+                {% for entry in admin_log %}
+                <div class="dx-log">
+                    <i class="bi bi-{% if entry.is_addition %}plus-circle{% elif entry.is_deletion %}trash{% else %}pencil{% endif %}"></i>
+                    <span>{% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}<small>{% if entry.is_addition %}Added{% elif entry.is_deletion %}Deleted{% else %}Changed{% endif %} · {{ entry.action_time|timesince }} ago</small></span>
+                </div>
+                {% empty %}
+                <p class="dx-empty">Nothing yet.</p>
+                {% endfor %}
+            </section>
+        </div>
+    </div>
+
+    <details class="dx-all">
+        <summary>All admin sections</summary>
+        {{ block.super }}
+    </details>
+</div>
+{% endblock %}

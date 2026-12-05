@@ -1,0 +1,18 @@
+.env
+venv/
+.venv/
+__pycache__/
+_frontend_backup_*/
+
+# Local data, backups and logs: never publish
+.env.*
+*.sqlite3
+*.dump
+*.log
+/media/
+/staticfiles/
+
+# Editor files
+.vs/
+.idea/
+.cursor/

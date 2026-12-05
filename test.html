@@ -1,0 +1,1114 @@
+{% extends 'properties/base.html' %}
+{% block title %}Advanced Property Search | Smart Filters{% endblock %}
+{% load static %}
+{% load humanize %}
+{% load custom_filters %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --brand-primary: #0f172a;
+        --brand-accent: #2563eb;
+        --surface-ground: #f8fafc;
+        --glass-stroke: rgba(255, 255, 255, 0.18);
+        --transition-smooth: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        --primary-gradient: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+        --secondary-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        --accent-color: #4a6bff;
+        --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-medium: 0 8px 24px rgba(0, 0, 0, 0.12);
+        --shadow-heavy: 0 12px 36px rgba(0, 0, 0, 0.15);
+        --border-radius: 12px;
+    }
+
+    body { 
+        font-family: 'Plus Jakarta Sans', sans-serif; 
+        background-color: var(--surface-ground);
+        color: #334155;
+        overflow-x: hidden;
+    }
+
+    .search-container {
+        background: var(--secondary-gradient);
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-light);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e3e6f0;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: var(--transition-smooth);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(74, 107, 255, 0.1);
+        background: white;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .search-header {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .search-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+        background-size: 20px 20px;
+        opacity: 0.3;
+    }
+
+    .btn-search {
+        background: var(--primary-gradient);
+        border: none;
+        padding: 1rem 2.5rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        border-radius: 8px;
+        transition: var(--transition-smooth);
+        box-shadow: 0 4px 15px rgba(26, 35, 126, 0.2);
+    }
+
+    .btn-search:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(26, 35, 126, 0.3);
+    }
+
+    .btn-search:active {
+        transform: translateY(0);
+    }
+
+    .filter-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-tag {
+        background: rgba(74, 107, 255, 0.1);
+        color: var(--accent-color);
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filter-tag i {
+        font-size: 0.8rem;
+    }
+
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid #e2e8f0;
+        border-top-color: var(--accent-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .no-results {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-light);
+    }
+
+    .no-results i {
+        font-size: 4rem;
+        color: #cbd5e0;
+        margin-bottom: 1rem;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: var(--primary-gradient);
+        border-color: var(--accent-color);
+        box-shadow: 0 2px 8px rgba(74, 107, 255, 0.3);
+    }
+
+    .pagination .page-link {
+        border: none;
+        margin: 0 4px;
+        border-radius: 8px;
+        color: #4a5568;
+        transition: var(--transition-smooth);
+    }
+
+    .pagination .page-link:hover {
+        background: rgba(74, 107, 255, 0.1);
+        color: var(--accent-color);
+    }
+
+    .sort-options {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .sort-btn {
+        padding: 0.5rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 20px;
+        background: white;
+        color: #4a5568;
+        font-size: 0.9rem;
+        transition: var(--transition-smooth);
+        cursor: pointer;
+    }
+
+    .sort-btn:hover, .sort-btn.active {
+        background: var(--accent-color);
+        color: white;
+        border-color: var(--accent-color);
+    }
+
+    .results-header {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-light);
+    }
+
+    .toast {
+        background: white;
+        border-radius: 8px;
+        box-shadow: var(--shadow-medium);
+    }
+
+    /* --- Refined Property Cards --- */
+    .auction-card {
+        border: none;
+        border-radius: 24px;
+        background: #ffffff;
+        transition: var(--transition-smooth);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 20px;
+    }
+
+    .auction-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.12);
+    }
+
+    .img-container {
+        position: relative;
+        height: 220px;
+        margin: 8px;
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .img-container img {
+        transition: transform 0.6s ease;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .auction-card:hover .img-container img {
+        transform: scale(1.08);
+    }
+
+    .status-pill {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        backdrop-filter: blur(10px);
+        z-index: 5;
+        display: flex;
+        align-items: center;
+    }
+
+    .status-live {
+        background: rgba(34, 197, 94, 0.9);
+        color: white;
+    }
+
+    .status-upcoming {
+        background: rgba(249, 115, 22, 0.9);
+        color: white;
+    }
+
+    .status-closed {
+        background: rgba(100, 116, 139, 0.9);
+        color: white;
+    }
+
+    .metric-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        gap: 6px 8px;
+        background: #f8fafc;
+        padding: 12px;
+        border-radius: 14px;
+        border: 1px solid #f1f5f9;
+        margin-bottom: 12px;
+        min-height: 68px;
+        align-items: center;
+    }
+
+    .metric-item {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 32px;
+    }
+
+    .metric-item span {
+        display: block;
+        font-size: 0.6rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .metric-item strong {
+        font-size: 0.85rem;
+        color: var(--brand-primary);
+        font-weight: 700;
+        line-height: 1.2;
+        word-break: break-word;
+        min-height: 1.2em;
+        font-family: 'Plus Jakarta Sans', monospace;
+    }
+
+    .card-body {
+        flex: 1;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card-footer {
+        padding: 0 1rem 1rem;
+        background: transparent;
+        border-top: 1px solid #f1f5f9;
+        margin-top: auto;
+    }
+
+    .badge-custom {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-premium {
+        background: var(--brand-primary);
+        color: white;
+        border-radius: 12px;
+        padding: 10px;
+        font-weight: 600;
+        transition: var(--transition-smooth);
+        text-decoration: none;
+        display: block;
+        border: none;
+        text-align: center;
+    }
+
+    .btn-premium:hover {
+        background: var(--brand-accent);
+        color: white;
+        box-shadow: 0 8px 15px -5px rgba(37, 99, 235, 0.4);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .search-container {
+            padding: 1rem;
+        }
+        
+        .search-header {
+            padding: 1.5rem;
+        }
+        
+        .img-container {
+            height: 200px;
+        }
+        
+        .filter-tags {
+            overflow-x: auto;
+            flex-wrap: nowrap;
+            padding-bottom: 0.5rem;
+        }
+        
+        .filter-tag {
+            white-space: nowrap;
+        }
+    }
+
+    @media (min-width: 1440px) {
+        .container {
+            max-width: 1400px;
+        }
+        
+        .img-container {
+            height: 250px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .img-container {
+            height: 180px;
+        }
+        
+        .metric-grid {
+            padding: 10px;
+            gap: 8px;
+            min-height: 72px;
+        }
+    }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+</div>
+
+<div class="container-fluid py-4">
+    <!-- Search Header -->
+    <div class="search-header">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-6 fw-bold mb-3">Advanced Property Search</h1>
+                <p class="lead mb-0">Find your perfect property with our intelligent search filters and comprehensive database</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <button class="btn btn-light btn-lg" type="button" data-bs-toggle="collapse" data-bs-target="#searchForm">
+                    <i class="bi bi-filter me-2"></i>Toggle Filters
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="collapse show" id="searchForm">
+        <div class="search-container">
+            <form method="get" class="row g-4" id="advancedSearchForm">
+                <!-- Basic Filters -->
+<div class="row g-3 align-items-end">
+
+    <!-- Location -->
+    <div class="col-12 col-md-6 col-lg-3">
+        <label class="form-label fw-semibold">📍 Location</label>
+        <div class="input-group filter-group">
+            <span class="input-group-text">
+                <i class="bi bi-geo-alt text-primary"></i>
+            </span>
+            <input type="text"
+                   class="form-control"
+                   name="location"
+                   placeholder="Enter location..."
+                   value="{{ request.GET.location|default:'' }}">
+        </div>
+    </div>
+
+    <!-- Bank -->
+    <div class="col-12 col-md-6 col-lg-3">
+        <label class="form-label fw-semibold">🏦 Bank Name</label>
+        <div class="input-group filter-group">
+            <span class="input-group-text">
+                <i class="bi bi-bank text-primary"></i>
+            </span>
+            <select class="form-select" name="bank">
+                <option value="">All Banks</option>
+                {% for bank in banks %}
+                    <option value="{{ bank.id }}"
+                        {% if request.GET.bank == bank.id|stringformat:"i" %}selected{% endif %}>
+                        {{ bank.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <!-- Property Type -->
+    <div class="col-12 col-md-6 col-lg-3">
+        <label class="form-label fw-semibold">🏠 Property Type</label>
+        <div class="input-group filter-group">
+            <span class="input-group-text">
+                <i class="bi bi-house-door text-primary"></i>
+            </span>
+            <select class="form-select" name="category">
+                <option value="">All Types</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}"
+                        {% if request.GET.category == category.id|stringformat:"i" %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <!-- Date Range -->
+    <div class="col-12 col-md-6 col-lg-3">
+        <label class="form-label fw-semibold">📅 Auction Date</label>
+        <div class="input-group filter-group date-group">
+            <span class="input-group-text">
+                <i class="bi bi-calendar-range text-primary"></i>
+            </span>
+            <input type="date"
+                   class="form-control"
+                   name="from_date"
+                   value="{{ request.GET.from_date|default:'' }}">
+            <span class="input-group-text date-separator">to</span>
+            <input type="date"
+                   class="form-control"
+                   name="to_date"
+                   value="{{ request.GET.to_date|default:'' }}">
+        </div>
+    </div>
+
+</div>
+
+
+                <!-- Action Buttons -->
+                <div class="col-12">
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="submit" class="btn btn-search">
+                            <i class="bi bi-search me-2"></i>Search Properties
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" onclick="resetForm()">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Reset Filters
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    {% if is_search %}
+    <!-- Active Filters -->
+    <div class="filter-tags" id="activeFilters">
+        {% if request.GET.location %}
+        <div class="filter-tag">
+            Location: {{ request.GET.location }}
+            <i class="bi bi-x" onclick="removeFilter('location')"></i>
+        </div>
+        {% endif %}
+        
+        {% if request.GET.bank %}
+        {% with selected_bank_id=request.GET.bank|add:"0" %}
+        {% for bank in banks %}
+        {% if bank.id == selected_bank_id %}
+        <div class="filter-tag">
+            Bank: {{ bank.name }}
+            <i class="bi bi-x" onclick="removeFilter('bank')"></i>
+        </div>
+        {% endif %}
+        {% endfor %}
+        {% endwith %}
+        {% endif %}
+        
+        {% if request.GET.category %}
+        {% with selected_category_id=request.GET.category|add:"0" %}
+        {% for category in categories %}
+        {% if category.id == selected_category_id %}
+        <div class="filter-tag">
+            Type: {{ category.name }}
+            <i class="bi bi-x" onclick="removeFilter('category')"></i>
+        </div>
+        {% endif %}
+        {% endfor %}
+        {% endwith %}
+        {% endif %}
+        
+        {% if request.GET.from_date %}
+        <div class="filter-tag">
+            From: {{ request.GET.from_date }}
+            <i class="bi bi-x" onclick="removeFilter('from_date')"></i>
+        </div>
+        {% endif %}
+        
+        {% if request.GET.to_date %}
+        <div class="filter-tag">
+            To: {{ request.GET.to_date }}
+            <i class="bi bi-x" onclick="removeFilter('to_date')"></i>
+        </div>
+        {% endif %}
+        
+        {% if request.GET.sort %}
+        <div class="filter-tag">
+            Sorted by: 
+            {% if request.GET.sort == 'newest' %}Newest First
+            {% elif request.GET.sort == 'price_asc' %}Price: Low to High
+            {% elif request.GET.sort == 'price_desc' %}Price: High to Low
+            {% elif request.GET.sort == 'ending_soon' %}Ending Soon
+            {% else %}{{ request.GET.sort }}{% endif %}
+            <i class="bi bi-x" onclick="removeFilter('sort')"></i>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sort Options -->
+    <div class="sort-options">
+        <button class="sort-btn {% if not request.GET.sort or request.GET.sort == 'newest' %}active{% endif %}" 
+                onclick="setSort('newest')">
+            Newest First
+        </button>
+        <button class="sort-btn {% if request.GET.sort == 'price_asc' %}active{% endif %}" 
+                onclick="setSort('price_asc')">
+            Price: Low to High
+        </button>
+        <button class="sort-btn {% if request.GET.sort == 'price_desc' %}active{% endif %}" 
+                onclick="setSort('price_desc')">
+            Price: High to Low
+        </button>
+        <button class="sort-btn {% if request.GET.sort == 'ending_soon' %}active{% endif %}" 
+                onclick="setSort('ending_soon')">
+            Ending Soon
+        </button>
+    </div>
+
+    <!-- Results Header -->
+    <div class="results-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3 class="fw-bold mb-0">Found {{ total_results|default:properties.paginator.count|default:"0" }} Properties</h3>
+                {% if properties and properties.paginator.count > 0 %}
+                <p class="text-muted mb-0 mt-2">
+                    Showing {{ properties.start_index|default:properties.end_index|default:properties|length }} of {{ properties.paginator.count|default:properties|length }}
+                </p>
+                {% endif %}
+            </div>
+            <div class="col-md-4 text-md-end">
+                <select class="form-select w-auto d-inline-block" id="perPageSelect" onchange="setPerPage(this.value)">
+                    <option value="12" {% if request.GET.per_page == "12" or not request.GET.per_page %}selected{% endif %}>12 per page</option>
+                    <option value="24" {% if request.GET.per_page == "24" %}selected{% endif %}>24 per page</option>
+                    <option value="48" {% if request.GET.per_page == "48" %}selected{% endif %}>48 per page</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Properties Grid -->
+{% if properties %}
+<div class="row g-4">
+    {% for property in properties %}
+    <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="auction-card">
+
+            <!-- Image -->
+<div class="img-container">
+    <div class="status-pill status-live">
+        <span class="spinner-grow spinner-grow-sm me-2" style="width: 8px; height: 8px;"></span>
+        Live Auction
+    </div>
+
+    <!-- DEFAULT IMAGE ONLY -->
+    <img 
+        src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80"
+        alt="Property Image"
+        loading="lazy"
+    >
+
+    <div class="position-absolute bottom-0 start-0 m-3">
+        <span class="badge badge-custom text-dark shadow-sm px-2 py-2 rounded-2 small">
+            <i class="bi bi-bank me-1 text-primary"></i>
+            {% if property.bank %}
+                {{ property.bank.name|upper|truncatechars:15 }}
+            {% elif property.Bank %}
+                {{ property.Bank.Name|upper|truncatechars:15 }}
+            {% else %}
+                SBI
+            {% endif %}
+        </span>
+    </div>
+</div>
+
+
+            <!-- Card Body -->
+            <div class="card-body pt-2 pb-1">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                    <h6 class="fw-800 text-truncate mb-0" style="max-width: 65%;">
+                        {% if property.title %}
+                            {{ property.title }}
+                        {% else %}
+                            {{ property.Title }}
+                        {% endif %}
+                    </h6>
+
+                    <!-- MAIN PRICE -->
+                    <span class="text-primary fw-bold small">
+                        {% if property.amount %}
+                            {{ property.amount|indian_currency }}
+                        {% else %}
+                            {{ property.Amount|indian_currency }}
+                        {% endif %}
+                    </span>
+                </div>
+
+                <!-- Location -->
+                <p class="text-muted mb-2" style="font-size: 0.75rem;">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    {% if property.location %}
+                        {{ property.location }}
+                    {% else %}
+                        {{ property.Location }}
+                    {% endif %}
+                    {% if property.city or property.City %},
+                        {% if property.city %}
+                            {{ property.city }}
+                        {% else %}
+                            {{ property.City }}
+                        {% endif %}
+                    {% endif %}
+                </p>
+
+                <!-- Metric Grid -->
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <span>Reserve Price</span>
+                        <strong>
+                            {% if property.amount %}
+                                {{ property.amount|indian_currency }}
+                            {% else %}
+                                {{ property.Amount|indian_currency }}
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="metric-item">
+                        <span>EMD (10%)</span>
+                        <strong>
+                            {{ property.EMD_amount|indian_currency }}
+                        </strong>
+                    </div>
+
+                    <div class="metric-item">
+                        <span>Property Type</span>
+                        <strong>
+                            {% if property.category %}
+                                {{ property.category.name }}
+                            {% elif property.Property_Title %}
+                                {{ property.Property_Title }}
+                            {% else %}
+                                Residential
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="metric-item">
+                        <span>Auction Date</span>
+                        <strong>
+                            {% if property.auction_end_date %}
+                                {{ property.auction_end_date|date:"d M Y" }}
+                            {% elif property.Auction_end_date %}
+                                {{ property.Auction_end_date|date:"d M Y" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="card-footer pt-1 pb-2">
+                <div class="row g-1">
+                    <div class="col-10">
+                        <a href="{% if property.get_absolute_url %}
+                                    {{ property.get_absolute_url }}
+                                 {% elif property.id %}
+                                    {% url 'property_detail' property.id %}
+                                 {% else %}
+                                    #
+                                 {% endif %}"
+                           class="btn btn-premium btn-sm">
+                            View Details <i class="bi bi-arrow-right-short ms-1"></i>
+                        </a>
+                    </div>
+                    <div class="col-2">
+                        <button class="btn btn-light btn-sm w-100 rounded-3 border bookmark-btn"
+                                onclick="saveProperty('{{ property.id }}')"
+                                id="saveBtn{{ property.id }}">
+                            <i class="bi bi-bookmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+
+
+    <!-- Pagination -->
+    {% if properties.has_other_pages %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if properties.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?{% url_replace page=properties.previous_page_number %}" aria-label="Previous">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for num in properties.paginator.page_range %}
+                {% if properties.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > properties.number|add:'-3' and num < properties.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% url_replace page=num %}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if properties.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?{% url_replace page=properties.next_page_number %}" aria-label="Next">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    
+    {% else %}
+    <!-- No Results -->
+    <div class="no-results">
+        <i class="bi bi-search display-1"></i>
+        <h3 class="mb-3">No Properties Found</h3>
+        <p class="text-muted mb-4">We couldn't find any properties matching your search criteria.</p>
+        <button class="btn btn-primary" onclick="resetForm()">
+            <i class="bi bi-arrow-clockwise me-2"></i>Reset All Filters
+        </button>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <!-- Initial State (No Search Yet) -->
+    <div class="text-center py-5">
+        <div class="py-5">
+            <i class="bi bi-search-heart display-1 text-primary mb-4"></i>
+            <h3 class="mb-3">Start Your Property Search</h3>
+            <p class="text-muted mb-4">Use the filters above to find your perfect property</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize date pickers with today as default for from_date
+        const today = new Date();
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        const fromDateInput = document.querySelector('input[name="from_date"]');
+        const toDateInput = document.querySelector('input[name="to_date"]');
+        
+        // Format date to YYYY-MM-DD
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        // Set default dates if empty
+        if (fromDateInput && !fromDateInput.value) {
+            fromDateInput.value = formatDate(today);
+        }
+        
+        if (toDateInput && !toDateInput.value) {
+            toDateInput.value = formatDate(tomorrow);
+        }
+        
+        // Set min date for to_date based on from_date
+        if (fromDateInput) {
+            fromDateInput.addEventListener('change', function() {
+                if (toDateInput) {
+                    toDateInput.min = this.value;
+                    if (toDateInput.value && toDateInput.value < this.value) {
+                        toDateInput.value = this.value;
+                    }
+                }
+            });
+            
+            // Trigger change event on load if from_date has value
+            if (fromDateInput.value) {
+                fromDateInput.dispatchEvent(new Event('change'));
+            }
+        }
+        
+        // Form submission loading
+        const form = document.getElementById('advancedSearchForm');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        
+        if (form) {
+            form.addEventListener('submit', function() {
+                loadingOverlay.style.display = 'flex';
+                // Add loading state to buttons
+                const submitBtn = this.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Searching...';
+                    submitBtn.disabled = true;
+                }
+            });
+        }
+        
+        // Restore button state if form submission was prevented
+        window.addEventListener('pageshow', function() {
+            const submitBtn = document.querySelector('#advancedSearchForm button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="bi bi-search me-2"></i>Search Properties';
+                submitBtn.disabled = false;
+            }
+            loadingOverlay.style.display = 'none';
+        });
+        
+        // Initialize active sort button
+        const sortParam = new URLSearchParams(window.location.search).get('sort');
+        if (sortParam) {
+            document.querySelectorAll('.sort-btn').forEach(btn => {
+                if (btn.textContent.includes(getSortText(sortParam))) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+        
+        // Initialize per page selector
+        const perPageParam = new URLSearchParams(window.location.search).get('per_page');
+        const perPageSelect = document.getElementById('perPageSelect');
+        if (perPageSelect && perPageParam) {
+            perPageSelect.value = perPageParam;
+        }
+        
+        // Bookmark toggle
+        const bookmarkBtns = document.querySelectorAll('.bookmark-btn');
+        bookmarkBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                icon.classList.toggle('bi-bookmark');
+                icon.classList.toggle('bi-bookmark-fill');
+                icon.classList.toggle('text-warning');
+            });
+        });
+    });
+    
+    // Helper function to get sort display text
+    function getSortText(sortValue) {
+        const sortMap = {
+            'newest': 'Newest First',
+            'price_asc': 'Price: Low to High',
+            'price_desc': 'Price: High to Low',
+            'ending_soon': 'Ending Soon'
+        };
+        return sortMap[sortValue] || 'Newest First';
+    }
+    
+    function removeFilter(key) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete(key);
+        // If removing sort, default to newest
+        if (key === 'sort') {
+            url.searchParams.set('sort', 'newest');
+        }
+        window.location.href = url.toString();
+    }
+    
+    function resetForm() {
+        // Clear all form inputs
+        const form = document.getElementById('advancedSearchForm');
+        if (form) {
+            form.reset();
+            
+            // Reset date inputs to defaults
+            const today = new Date();
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            const fromDateInput = document.querySelector('input[name="from_date"]');
+            const toDateInput = document.querySelector('input[name="to_date"]');
+            
+            if (fromDateInput) {
+                fromDateInput.value = today.toISOString().split('T')[0];
+            }
+            if (toDateInput) {
+                toDateInput.value = tomorrow.toISOString().split('T')[0];
+            }
+            
+            // Clear URL parameters and reload
+            window.location.href = window.location.pathname;
+        }
+    }
+    
+    function setSort(sortValue) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort', sortValue);
+        url.searchParams.set('page', '1'); // Reset to first page when sorting
+        window.location.href = url.toString();
+    }
+    
+    function setPerPage(value) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('per_page', value);
+        url.searchParams.set('page', '1'); // Reset to first page
+        window.location.href = url.toString();
+    }
+    
+    function saveProperty(propertyId) {
+        // Toggle bookmark icon
+        const btn = event.target.closest('.bookmark-btn');
+        const icon = btn.querySelector('i');
+        icon.classList.toggle('bi-bookmark');
+        icon.classList.toggle('bi-bookmark-fill');
+        icon.classList.toggle('text-warning');
+        
+        // Show toast notification
+        if (icon.classList.contains('bi-bookmark-fill')) {
+            showToast('Property has been added to your saved list.', 'success');
+        } else {
+            showToast('Property removed from saved list.', 'info');
+        }
+        
+        // In a real application, you would make an AJAX call here:
+        // fetch('/api/save-property/', {
+        //     method: 'POST',
+        //     headers: {
+        //         'Content-Type': 'application/json',
+        //         'X-CSRFToken': getCookie('csrftoken')
+        //     },
+        //     body: JSON.stringify({ property_id: propertyId })
+        // })
+        // .then(response => response.json())
+        // .then(data => {
+        //     if (data.success) {
+        //         showToast('Property saved successfully!', 'success');
+        //     } else {
+        //         showToast('Error saving property.', 'error');
+        //     }
+        // });
+    }
+    
+    function showToast(message, type = 'success') {
+        // Create toast container if it doesn't exist
+        let toastContainer = document.querySelector('.toast-container');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            toastContainer.style.zIndex = '9999';
+            document.body.appendChild(toastContainer);
+        }
+        
+        // Create toast
+        const toastId = 'toast-' + Date.now();
+        const toast = document.createElement('div');
+        toast.className = `toast show`;
+        toast.id = toastId;
+        toast.innerHTML = `
+            <div class="toast-header">
+                <i class="bi ${type === 'success' ? 'bi-check-circle-fill text-success' : 'bi-exclamation-circle-fill text-danger'} me-2"></i>
+                <strong class="me-auto">${type === 'success' ? 'Success' : 'Error'}</strong>
+                <button type="button" class="btn-close" onclick="document.getElementById('${toastId}').remove()"></button>
+            </div>
+            <div class="toast-body">
+                ${message}
+            </div>
+        `;
+        
+        toastContainer.appendChild(toast);
+        
+        // Auto-remove toast after 3 seconds
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.remove();
+            }
+        }, 3000);
+    }
+    
+    // Helper function to get CSRF token (for real AJAX calls)
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

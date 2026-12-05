@@ -1,0 +1,12 @@
+{% extends 'properties/base.html' %}
+{% block title %}Message sent | Bank Auctions{% endblock %}
+{% block content %}
+<div class="container section" style="max-width: 620px;">
+    <div class="panel panel-pad text-center py-5" data-clear-draft="contact">
+        <div class="tile-icon mx-auto"><i class="bi bi-check2-circle"></i></div>
+        <h1 class="h3">Message sent</h1>
+        <p class="text-muted">Thank you. We will reply to the email address you gave.</p>
+        <div class="d-flex justify-content-center flex-wrap gap-2"><a class="btn btn-brand" href="{% url 'advanced_search' %}">Keep exploring</a><a class="btn btn-ghost" href="{% url 'home' %}">Back home</a></div>
+    </div>
+</div>
+{% endblock %}

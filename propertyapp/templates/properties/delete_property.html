@@ -1,0 +1,22 @@
+{% extends 'properties/base.html' %}
+{% block title %}Delete property | Bank Auctions{% endblock %}
+{% block content %}
+<div class="container section" style="max-width: 560px;">
+    <div class="panel panel-pad">
+        <h1 class="h4 mb-3">Delete property</h1>
+        {% if message %}<p class="mb-3" role="status">{{ message }}</p>{% endif %}
+        {% if property %}
+        <p>Are you sure you want to delete <strong>{{ property.Title }}</strong> (ID {{ property.Auction_id }})? This cannot be undone.</p>
+        <form method="post" data-once>
+            {% csrf_token %}
+            <input type="hidden" name="t1" value="{{ property.pk }}">
+            <button type="submit" class="btn btn-danger px-4">Yes, delete</button>
+            <a class="btn btn-ghost" href="{% url 'home' %}">Cancel</a>
+        </form>
+        {% else %}
+        {% if not message %}<p class="text-muted">No property was chosen.</p>{% endif %}
+        <a class="btn btn-ghost" href="{% url 'home' %}">Back to home</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

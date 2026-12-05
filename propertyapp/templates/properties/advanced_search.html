@@ -1,0 +1,156 @@
+{% extends 'properties/base.html' %}
+
+{% block title %}Properties for Sale | Bank Auctions{% endblock %}
+
+{% block content %}
+<div class="container pt-3">
+    <nav aria-label="Breadcrumb"><ol class="breadcrumb small mb-2"><li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li><li class="breadcrumb-item active" aria-current="page">Property</li></ol></nav>
+    <div class="row g-3 align-items-center mb-3">
+        <div class="col-md-7"><h1 class="h3 mb-0">Properties for Sale</h1></div>
+        <div class="col-md-5">
+            <form action="{% url 'advanced_search' %}" method="get" class="hero-search slim" role="search">
+                <i class="bi bi-search"></i>
+                <input type="search" name="q" value="{{ query }}" data-suggest autocomplete="off" placeholder="Search by Property ID or Auction ID" aria-label="Search by property ID, auction ID or keyword">
+                <button type="button" class="mic" data-voice aria-label="Search by voice"><i class="bi bi-mic"></i></button>
+                <button type="submit" class="btn btn-brand btn-sm px-3">Search</button>
+                <div class="suggest"></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="panel filters">
+                <div class="filters-head">
+                    <h2 class="h6 fw-bold mb-0">Filters</h2>
+                    <div class="d-flex align-items-center gap-2">
+                        <a class="small" href="{% url 'advanced_search' %}">Clear All</a>
+                        <button class="icon-btn sm d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#filter-form" aria-controls="filter-form" aria-expanded="false" aria-label="Show filters"><i class="bi bi-chevron-down"></i></button>
+                    </div>
+                </div>
+                <form method="get" action="{% url 'advanced_search' %}" id="filter-form" class="collapse d-lg-block">
+                    <input type="hidden" name="q" value="{{ query }}">
+
+                    <fieldset class="filter-group">
+                        <legend>Location</legend>
+                        <input class="form-control mb-2" name="pin" value="{{ pin }}" inputmode="numeric" maxlength="6" placeholder="Pin Code" aria-label="Pin code">
+                        <select class="form-select mb-2" name="state" aria-label="State">
+                            <option value="">State</option>
+                            {% for item in states %}<option {% if item == state %}selected{% endif %}>{{ item }}</option>{% endfor %}
+                        </select>
+                        <input class="form-control mb-2" name="city" value="{{ city }}" list="city-list" placeholder="City" aria-label="City">
+                        <datalist id="city-list">{% for item in cities %}<option value="{{ item }}">{% endfor %}</datalist>
+                        <input class="form-control" name="location" value="{{ form.location.value|default_if_none:'' }}" list="locality-list" placeholder="Locality" aria-label="Locality">
+                        <datalist id="locality-list">{% for item in localities %}<option value="{{ item }}">{% endfor %}</datalist>
+                        <button type="button" class="near-me" data-near-me><i class="bi bi-cursor-fill"></i>Properties Near Me</button>
+                    </fieldset>
+
+                    <fieldset class="filter-group">
+                        <legend>Property Type</legend>
+                        {% for group in type_groups %}
+                        <details class="type-group" {% if group.open %}open{% endif %}>
+                            <summary>{{ group.name }}<i class="bi bi-chevron-down"></i></summary>
+                            {% for item in group.items %}
+                            <label class="option"><input type="radio" class="form-check-input" name="category" value="{{ item.pk }}" data-optional {% if form.category.value == item.pk|stringformat:'s' %}checked{% endif %}><span>{{ item.Property_Title }}</span><small>{{ item.total }}</small></label>
+                            {% empty %}
+                            <div class="none">No listings yet</div>
+                            {% endfor %}
+                        </details>
+                        {% endfor %}
+                    </fieldset>
+
+                    <fieldset class="filter-group" data-budget>
+                        <legend>Budget</legend>
+                        <div class="budget-row">
+                            <select class="form-select" name="min_price" aria-label="Minimum price">
+                                {% for amount, label in budget_options %}<option value="{% if amount %}{{ amount|stringformat:'s' }}{% endif %}" {% if amount == budget_min %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                            </select>
+                            <span class="small text-muted">To</span>
+                            <select class="form-select" name="max_price" aria-label="Maximum price">
+                                {% for amount, label in budget_options %}<option value="{% if not forloop.last %}{{ amount|stringformat:'s' }}{% endif %}" {% if amount == budget_max %}selected{% endif %}>{{ label }}{% if forloop.last %}+{% endif %}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="range-dual">
+                            <input type="range" data-budget-min aria-label="Minimum budget slider">
+                            <input type="range" data-budget-max aria-label="Maximum budget slider">
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="filter-group">
+                        <legend>Loan Available</legend>
+                        <div class="pills">
+                            <label class="pill"><input type="radio" name="loan" value="yes" data-optional data-name="Loan available" {% if loan == 'yes' %}checked{% endif %}><span>Yes</span></label>
+                            <label class="pill"><input type="radio" name="loan" value="no" data-optional data-name="No loan" {% if loan == 'no' %}checked{% endif %}><span>No</span></label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="filter-group">
+                        <legend>Auction Open</legend>
+                        <div class="pills">
+                            <label class="pill"><input type="radio" name="status" value="" {% if not status %}checked{% endif %}><span>Show All</span></label>
+                            <label class="pill"><input type="radio" name="status" value="open" data-name="Auction open" {% if status == 'open' %}checked{% endif %}><span>Yes</span></label>
+                            <label class="pill"><input type="radio" name="status" value="closed" data-name="Auction closed" {% if status == 'closed' %}checked{% endif %}><span>No</span></label>
+                            {% if status == 'live' %}<label class="pill"><input type="radio" name="status" value="live" checked><span>Live now</span></label>{% endif %}
+                            {% if status == 'upcoming' %}<label class="pill"><input type="radio" name="status" value="upcoming" checked><span>Upcoming</span></label>{% endif %}
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="filter-group">
+                        <legend>Bank</legend>
+                        {{ form.bank }}
+                    </fieldset>
+
+                    <div class="filter-group">
+                        <details class="more-filters" {% if possession or form.from_date.value or form.to_date.value %}open{% endif %}>
+                            <summary>More filters<i class="bi bi-chevron-down"></i></summary>
+                            <select class="form-select mb-2" name="possession" aria-label="Possession type">
+                                <option value="">Any possession</option>
+                                <option value="physical" {% if possession == 'physical' %}selected{% endif %}>Physical</option>
+                                <option value="symbolic" {% if possession == 'symbolic' %}selected{% endif %}>Symbolic</option>
+                            </select>
+                            <label class="form-label" for="{{ form.from_date.id_for_label }}">Auction from</label>
+                            <div class="mb-2">{{ form.from_date }}</div>
+                            <label class="form-label" for="{{ form.to_date.id_for_label }}">Auction to</label>
+                            {{ form.to_date }}
+                        </details>
+                    </div>
+
+                    <div class="filters-foot">
+                        <button type="submit" class="btn btn-brand w-100">Apply filters</button>
+                        <button type="button" class="btn btn-ghost w-100 mt-2" data-save-search><i class="bi bi-star me-1"></i>Save this search</button>
+                    </div>
+                </form>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <span class="fw-medium">Showing {{ total_results }} Result{{ total_results|pluralize }}</span>
+                <div class="d-flex align-items-center gap-2">
+                    <label class="small text-muted text-nowrap" for="sort">Sort by:</label>
+                    <select class="form-select form-select-sm" id="sort" name="sort" form="filter-form" data-autosubmit>
+                        {% for key, label in sort_options %}<option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                    {% if user.is_staff %}<a class="btn btn-ghost btn-sm text-nowrap" href="{% url 'download_search_results' %}?query={{ query|urlencode }}"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Export</a>{% endif %}
+                </div>
+            </div>
+
+            <div data-saved-wrap hidden class="mb-3"><div class="stat-cap mb-2">Saved searches</div><div class="chips" id="saved-searches"></div></div>
+            {% if form.errors %}<div class="alert alert-warning small">Some filter values were not valid and were ignored.</div>{% endif %}
+
+            <div class="listing-stack" data-infinite>
+                {% include "properties/_rows.html" %}
+                {% if not properties %}
+                <div class="empty">
+                    <i class="bi bi-search"></i>
+                    <h2 class="h5 mt-3">No properties match</h2>
+                    <p class="text-muted">Widen the budget, clear the status filter or search another city.</p>
+                    <a class="btn btn-brand" href="{% url 'advanced_search' %}">Clear all filters</a>
+                </div>
+                {% endif %}
+            </div>
+            {% include "properties/_more.html" %}
+        </div>
+    </div>
+</div>
+{% endblock %}

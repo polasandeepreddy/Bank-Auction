@@ -1,0 +1,14 @@
+{% extends 'properties/base.html' %}
+{% load widget_tweaks %}
+{% block title %}Add bank{% endblock %}
+{% block content %}
+<div class="container section" style="max-width: 560px;">
+    <h1 class="h3 mb-3">Add bank</h1>
+    <form method="post" class="panel panel-pad" data-once>
+        {% csrf_token %}
+        {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field|add_class:"form-control" }}{{ field.errors }}</div>{% endfor %}
+        <button type="submit" class="btn btn-brand px-4">Add bank</button>
+        <a class="btn btn-ghost" href="{% url 'home' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

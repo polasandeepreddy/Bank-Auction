@@ -1,0 +1,12 @@
+# Start:  docker compose up -d --build
+# Stop:   docker compose down
+services:
+  web:
+    build: .
+    container_name: bank_auction_web
+    env_file: .env          # DATABASE_URL (cloud) and the email password
+    ports:
+      - "127.0.0.1:8080:8000"
+    volumes:
+      - ./media:/app/media  # property photos stay in the project folder
+    restart: unless-stopped

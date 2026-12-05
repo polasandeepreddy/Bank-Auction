@@ -1,0 +1,27 @@
+{% load custom_filters %}
+{% with status=property.status %}
+<div class="deal">
+    <a class="deal-photo lot-media" href="{{ property.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+        <span class="lot-fallback"><i class="bi bi-building"></i></span>
+        {% if property.card_image %}<img src="{{ property.card_image }}" alt="" loading="lazy">{% endif %}
+    </a>
+    <div class="deal-info">
+        <a class="deal-title" href="{{ property.get_absolute_url }}">{{ property.Title }}</a>
+        <div class="deal-meta">
+            <span><i class="bi bi-geo-alt"></i>{{ property.City }}</span>
+            <span><i class="bi bi-bank"></i>{{ property.Bank.Name }}</span>
+            <span class="deal-id">ID {{ property.Auction_id }}</span>
+        </div>
+    </div>
+    <div class="deal-time">
+        <span class="deal-status {{ status }}">{% if status == 'live' %}Live{% elif status == 'upcoming' %}Upcoming{% else %}Closed{% endif %}</span>
+        <div data-countdown data-start="{{ property.Auction_start_date|date:'c' }}" data-end="{{ property.Auction_end_date|date:'c' }}"><span data-countdown-text></span></div>
+    </div>
+    <div class="deal-price">{{ property.Reserve_price|indian_currency_full }}<small>Reserve price</small></div>
+    <div class="deal-actions">
+        <button type="button" class="icon-btn" data-watch="{{ property.pk }}" aria-label="Save to watchlist" title="Save"><i class="bi bi-heart"></i></button>
+        <button type="button" class="icon-btn" data-compare="{{ property.pk }}" aria-label="Add to compare" title="Compare"><i class="bi bi-arrow-left-right"></i></button>
+        <a class="btn btn-outline-accent btn-sm deal-go" href="{{ property.get_absolute_url }}">View</a>
+    </div>
+</div>
+{% endwith %}

@@ -1,0 +1,21 @@
+{% extends 'properties/base.html' %}
+{% block title %}About us | Bank Auctions{% endblock %}
+{% block content %}
+<section class="hero"><div class="hero-grid"></div><div class="container text-center">
+    <span class="eyebrow">Who we are</span>
+    <h1 class="mb-3">Bank auctions, <span class="hero-accent">made readable.</span></h1>
+    <p class="lead mx-auto mb-0">We bring bank-auctioned {% if show_gold %}property and gold{% else %}property{% endif %} listings into one clear place, so buyers can see the figures and deadlines and prepare properly.</p>
+</div></section>
+<div class="container">
+    <section class="section reveal"><div class="row g-3">
+        <div class="col-md-4"><div class="panel tile"><div class="tile-icon"><i class="bi bi-puzzle"></i></div><h2 class="h5">The problem</h2><p class="text-muted mb-0">Auction notices are scattered and hard to read, and deadlines are easy to miss.</p></div></div>
+        <div class="col-md-4"><div class="panel tile"><div class="tile-icon"><i class="bi bi-lightning-charge"></i></div><h2 class="h5">What we do</h2><p class="text-muted mb-0">Searchable listings with reserve price, EMD and auction dates side by side.</p></div></div>
+        <div class="col-md-4"><div class="panel tile"><div class="tile-icon gold"><i class="bi bi-compass"></i></div><h2 class="h5">How we help</h2><p class="text-muted mb-0">Guidance from shortlisting a property through to taking part in the auction.</p></div></div>
+    </div></section>
+    <section class="section reveal"><div class="panel panel-pad text-center py-5">
+        <h2 class="mb-2">Ready to look around?</h2>
+        <p class="text-muted">Browse current listings or ask us a question.</p>
+        <div class="d-flex justify-content-center flex-wrap gap-2"><a class="btn btn-brand px-4" href="{% url 'advanced_search' %}">Explore properties</a><a class="btn btn-ghost px-4" href="{% url 'contact' %}">Contact us</a></div>
+    </div></section>
+</div>
+{% endblock %}

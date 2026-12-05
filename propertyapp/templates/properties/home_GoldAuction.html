@@ -1,0 +1,43 @@
+{% extends 'properties/base.html' %}
+{% block title %}Gold auctions | Bank Auctions{% endblock %}
+{% block content %}
+<section class="hero hero-compact"><div class="hero-grid"></div><div class="container">
+    <span class="eyebrow"><i class="bi bi-coin"></i> Gold auctions</span>
+    <h1 class="mb-1">Pledged gold, <span class="hero-accent">branch by branch</span></h1>
+    <p class="lead mb-0">Filter by state, search any column and sort by weight or date.</p>
+</div></section>
+<div class="container">
+    <div class="panel panel-pad lift-up">
+        <div class="row g-2 mb-3">
+            <div class="col-md-8"><input type="search" class="form-control" id="gold-search" placeholder="Search application ID, item, branch or location" aria-label="Search gold auctions"></div>
+            <div class="col-md-4"><select class="form-select" id="gold-state" aria-label="State"><option value="">All states</option>{% for state in states %}<option>{{ state }}</option>{% endfor %}</select></div>
+        </div>
+        <p class="small text-muted"><span id="gold-count">{{ properties|length }}</span> shown</p>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="gold-table">
+                <thead><tr>
+                    <th data-sort>Application ID</th><th data-sort>Item</th><th data-sort>Gross weight</th><th data-sort>State</th>
+                    <th data-sort>Sub location</th><th data-sort>Branch</th><th data-sort>Auction date</th><th><span class="visually-hidden">Open</span></th>
+                </tr></thead>
+                <tbody>
+                {% for property in properties %}
+                    <tr data-row data-state="{{ property.state }}">
+                        <td class="fw-semibold">{{ property.appl_apac }}</td>
+                        <td>{{ property.item.item_title }}</td>
+                        <td>{{ property.gross_wgt }}</td>
+                        <td>{{ property.state }}</td>
+                        <td>{{ property.sub_location }}</td>
+                        <td>{{ property.branch_name }}</td>
+                        <td data-value="{{ property.auction_date|date:'Y-m-d' }}" class="text-nowrap">{{ property.auction_date|date:"d M Y" }}
+                            {% if property.auction_date >= today %}<span class="badge-status upcoming ms-1">Open</span>{% else %}<span class="badge-status ms-1">Past</span>{% endif %}</td>
+                        <td class="text-end"><a class="btn btn-ghost btn-sm" href="{{ property.get_absolute_url }}">View</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="empty mt-3" id="gold-none" hidden><i class="bi bi-search"></i><p class="mt-2 mb-0">No gold auctions match your search.</p></div>
+        {% if not properties %}<div class="empty mt-3"><i class="bi bi-coin"></i><p class="mt-2 mb-0">No gold auctions are listed yet.</p></div>{% endif %}
+    </div>
+</div>
+{% endblock %}
